@@ -2,12 +2,14 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Экономика" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#F7F4EE" id="meta-theme-color" />
   <title>Экономика отрасли · Тренажёр билетов</title>
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%23567A68'/%3E%3Cpath d='M34 36h36a14 14 0 0 1 14 14v36H48a14 14 0 0 1-14-14V36z' fill='none' stroke='%23F7F4EE' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M48 54h22M48 68h16' stroke='%23F7F4EE' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23567A68'/%3E%3Cpath d='M52 54h54a20 20 0 0 1 20 20v54H72a20 20 0 0 1-20-20V54z' fill='none' stroke='%23F7F4EE' stroke-width='10' stroke-linejoin='round'/%3E%3Cpath d='M72 82h34M72 104h24' stroke='%23F7F4EE' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E" />
   <style>
@@ -95,6 +97,11 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -113,7 +120,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      height: var(--header-h);
+      height: calc(var(--header-h) + env(safe-area-inset-top, 0px));
       background: color-mix(in srgb, var(--bg) 88%, transparent);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -121,8 +128,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 14px;
-      padding-top: env(safe-area-inset-top, 0px);
+      padding: env(safe-area-inset-top, 0px) 14px 0;
     }
 
     .topbar-left {
@@ -198,6 +204,32 @@
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 14px);
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 9px 15px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 70;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 0.96;
+      transform: translateX(-50%) translateY(0);
     }
 
     /* Progress Summary Card */
@@ -649,13 +681,17 @@
       border-color: transparent;
     }
 
+    .mask-active .formula-block {
+      cursor: pointer;
+    }
+
     .mask-active .formula-block .formula-expr {
       background: var(--spoiler-bg);
       color: transparent;
       border-radius: 8px;
       padding: 4px 8px;
-      cursor: pointer;
       user-select: none;
+      -webkit-user-select: none;
     }
 
     .mask-active .formula-block.revealed .formula-expr {
@@ -926,6 +962,11 @@
       margin-top: 12px;
     }
 
+    .timer-status {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
     .timer-display {
       font-family: ui-monospace, "SF Mono", Menlo, monospace;
       font-size: 22px;
@@ -1034,13 +1075,13 @@
   <!-- Sticky Header -->
   <header class="topbar">
     <div class="topbar-left">
-      <div class="brand-dot">Э</div>
+      <div class="brand-dot" aria-hidden="true">Э</div>
       <div class="brand-title" id="header-title">Экономика · 32 билета</div>
     </div>
     <div class="topbar-actions">
-      <button class="icon-btn" id="btn-fs" title="Размер шрифта" aria-label="Размер шрифта">А</button>
-      <button class="icon-btn" id="btn-theme" title="Переключить тему" aria-label="Тема"></button>
-      <button class="icon-btn" id="btn-info" title="Справка и сброс" aria-label="Настройки">⚙</button>
+      <button class="icon-btn" id="btn-fs" title="Размер шрифта" aria-label="Размер шрифта: средний">А</button>
+      <button class="icon-btn" id="btn-theme" title="Переключить тему" aria-label="Включить тёмную тему"></button>
+      <button class="icon-btn" id="btn-info" title="О тренажёре и сброс прогресса" aria-label="О тренажёре и сброс прогресса">⚙</button>
     </div>
   </header>
 
@@ -1050,7 +1091,7 @@
       <div class="progress-card">
         <div class="progress-top">
           <span class="progress-title">Прогресс подготовки</span>
-          <span class="progress-pct" id="prog-pct">0 из 32</span>
+          <span class="progress-pct" id="prog-pct">0 из 32 выучено</span>
         </div>
         <div class="progress-bar-track">
           <div class="pb-ok" id="pb-ok" style="width:0%"></div>
@@ -1060,21 +1101,21 @@
           <span><i class="stat-dot" style="background:var(--accent)"></i>Знаю: <b id="cnt-ok">0</b></span>
           <span><i class="stat-dot" style="background:var(--st-mid-fg)"></i>Плаваю: <b id="cnt-mid">0</b></span>
           <span><i class="stat-dot" style="background:var(--st-none-fg)"></i>Не учила: <b id="cnt-none">32</b></span>
-          <span><i class="stat-dot" style="background:var(--st-miss-fg)"></i>Уточнить: <b>3</b></span>
+          <span><i class="stat-dot" style="background:var(--st-miss-fg)"></i>Уточнить: <b id="cnt-miss">3</b></span>
         </div>
       </div>
 
       <div class="search-wrap">
-        <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input type="text" id="search-input" class="search-input" placeholder="Поиск по билетам, терминам, формулам..." autocomplete="off" />
-        <button id="search-clear" class="search-clear" aria-label="Очистить">×</button>
+        <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="search-input" class="search-input" placeholder="Поиск по билетам, терминам, формулам..." autocomplete="off" aria-label="Поиск по билетам" />
+        <button id="search-clear" class="search-clear" aria-label="Очистить поиск">×</button>
       </div>
 
-      <div class="filter-row" id="filter-row">
+      <div class="filter-row" id="filter-row" role="tablist" aria-label="Фильтры билетов">
         <button class="chip active" data-filter="all">Все (32)</button>
-        <button class="chip" data-filter="none">Не учила</button>
-        <button class="chip" data-filter="mid">Плаваю</button>
-        <button class="chip" data-filter="ok">Знаю</button>
+        <button class="chip" data-filter="none">Не учила (32)</button>
+        <button class="chip" data-filter="mid">Плаваю (0)</button>
+        <button class="chip" data-filter="ok">Знаю (0)</button>
         <button class="chip" data-filter="missing">Уточнить (3)</button>
       </div>
 
@@ -1090,12 +1131,12 @@
             <button class="seg-btn active" id="mode-full">Полный</button>
             <button class="seg-btn" id="mode-skel">Скелет</button>
           </div>
-          <button class="icon-btn" id="btn-mask" title="Режим замазки (самопроверка)">👁 Замазка</button>
+          <button class="icon-btn" id="btn-mask" title="Режим замазки (самопроверка)" aria-pressed="false">👁 Замазка</button>
         </div>
       </div>
 
       <div class="mask-banner" id="mask-banner">
-        <span>Нажимай на скрытые слова, чтобы проверить себя</span>
+        <span>Нажимай на скрытые слова (или Enter/Space), чтобы проверить себя</span>
         <div style="display:flex;gap:5px;">
           <button class="mask-mini-btn" id="btn-reveal-all">Открыть</button>
           <button class="mask-mini-btn" id="btn-hide-all">Спрятать</button>
@@ -1106,7 +1147,7 @@
 
       <div class="notes-box">
         <div class="notes-header">
-          <span>Мои заметки к билету</span>
+          <label for="notes-textarea">Мои заметки к билету</label>
           <span class="notes-saved" id="notes-saved">Сохранено ✓</span>
         </div>
         <textarea id="notes-textarea" class="notes-textarea" placeholder="Сюда можно записать подсказки от преподавателя, дополнения по билетам 2, 24, 26 или свои ассоциации..."></textarea>
@@ -1132,10 +1173,10 @@
       <div class="fc-toolbar">
         <div class="seg-toggle" id="fc-filter">
           <button class="seg-btn active" data-ff="all">Все (25)</button>
-          <button class="seg-btn" data-ff="todo">Повторить</button>
-          <button class="seg-btn" data-ff="ok">Знаю</button>
+          <button class="seg-btn" data-ff="todo">Повторить (25)</button>
+          <button class="seg-btn" data-ff="ok">Знаю (0)</button>
         </div>
-        <button class="icon-btn" id="fc-shuffle" title="Перемешать">🔀 Перемешать</button>
+        <button class="icon-btn" id="fc-shuffle" title="Перемешать колоду">🔀 Перемешать</button>
       </div>
 
       <div id="fc-container"></div>
@@ -1155,53 +1196,56 @@
           <span class="exam-label">Из какого набора:</span>
           <div class="seg-toggle" id="exam-pool">
             <button class="seg-btn active" data-ep="ready">Готовые (29)</button>
-            <button class="seg-btn" data-ep="weak">Сложные</button>
-            <button class="seg-btn" data-ep="all">Все 32</button>
+            <button class="seg-btn" data-ep="weak">Сложные (29)</button>
+            <button class="seg-btn" data-ep="all">Все (32)</button>
           </div>
         </div>
         <button class="btn-primary" id="btn-draw" style="width:100%;">🎲 Вытянуть билет</button>
 
         <div class="timer-box">
           <div>
-            <div style="font-size:11.5px;color:var(--text-muted);">Таймер ответа</div>
+            <div class="timer-status" id="timer-status">Таймер ответа</div>
             <div class="timer-display" id="timer-display">00:00</div>
           </div>
           <div style="display:flex;gap:6px;">
             <button class="icon-btn" id="btn-timer-toggle">▶ Старт</button>
-            <button class="icon-btn" id="btn-timer-reset">↺</button>
+            <button class="icon-btn" id="btn-timer-reset" aria-label="Сбросить таймер" title="Сбросить таймер">↺</button>
           </div>
         </div>
       </div>
 
       <div id="exam-result">
-        <div class="empty-state">Нажми «Вытянуть билет», чтобы потренироваться отвечать как на настоящем экзамене.</div>
+        <div class="empty-state">Нажми «Вытянуть билет», чтобы потренироваться отвечать как на настоящем экзамене. Таймер запустится сам.</div>
       </div>
     </section>
   </main>
 
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <!-- Bottom Tab Navigation -->
-  <nav class="bottom-nav">
+  <nav class="bottom-nav" aria-label="Основная навигация">
     <button class="nav-item active" data-tab="tickets">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       <span>Билеты</span>
     </button>
     <button class="nav-item" data-tab="formulas">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg>
       <span>Формулы</span>
     </button>
     <button class="nav-item" data-tab="exam">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
       <span>Экзамен</span>
     </button>
   </nav>
 
   <!-- Info / Settings Modal -->
-  <div class="modal-backdrop" id="modal-info">
+  <div class="modal-backdrop" id="modal-info" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-sheet">
-      <h3>О тренажёре</h3>
-      <p>Все 32 экзаменационных билета по дисциплине «Экономика отрасли» (09.02.07). Весь твой прогресс и заметки хранятся локально в памяти твоего телефона — приложение работает даже без интернета.</p>
-      <p><b>Как добавить как приложение:</b><br>• iPhone (Safari): кнопка «Поделиться» → «На экран „Домой“».<br>• Android (Chrome): меню ⋮ → «Добавить на главный экран».</p>
-      <p><b>Свайпы:</b> внутри билета можно листать свайпом влево и вправо.</p>
+      <h3 id="modal-title">О тренажёре</h3>
+      <p>Все 32 экзаменационных билета по дисциплине «Экономика отрасли» (09.02.07). Весь прогресс и заметки хранятся в памяти твоего устройства — после первого открытия по ссылке тренажёр работает даже без интернета.</p>
+      <p><b>Как установить как приложение:</b><br>• iPhone (Safari): кнопка «Поделиться» → «На экран „Домой“».<br>• Android (Chrome): меню ⋮ → «Добавить на главный экран» или «Установить приложение».</p>
+      <p><b>Удобные фишки:</b> внутри билета можно листать свайпом влево/вправо, а в «Формулах» карточки автоматически перемешиваются после прохождения круга.</p>
       <div style="display:flex;gap:8px;margin-top:14px;">
         <button class="btn-secondary" id="btn-reset-progress" style="flex:1;color:var(--st-miss-fg);">Сбросить прогресс</button>
         <button class="btn-primary" id="btn-close-modal" style="flex:1;">Готово</button>
@@ -1220,16 +1264,28 @@
     let detailMode = 'full'; // 'full' | 'skel'
     let maskMode = false;
 
-    // Formula state
+    // Formula state (preserved across tab switches)
     let fcFilter = 'all';
-    let fcDeck = [...APP_DATA.formulas];
+    let fcDeck = [];
     let fcIndex = 0;
+    let fcFlipped = false;
+    let fcDeckInitialized = false;
 
     // Exam state
     let examCount = 1;
     let examPool = 'ready';
     let timerSec = 0;
     let timerId = null;
+
+    // Toast timer
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
 
     function loadState() {
       try {
@@ -1252,23 +1308,39 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
-    // Apply Theme & Font Size
+    // Apply Theme & Font Size (A11Y-003 compliant labels)
     function applyAppearance() {
       document.documentElement.setAttribute('data-theme', state.theme);
       document.documentElement.setAttribute('data-fs', state.fs);
-      document.getElementById('btn-theme').textContent = state.theme === 'dark' ? '☀' : '☾';
-      document.getElementById('btn-fs').textContent = state.fs === 'sm' ? 'А−' : (state.fs === 'lg' ? 'А+' : 'А');
-      document.getElementById('meta-theme-color').setAttribute('content', state.theme === 'dark' ? '#1A1E1C' : '#F7F4EE');
+
+      const themeBtn = document.getElementById('btn-theme');
+      const isDark = state.theme === 'dark';
+      themeBtn.textContent = isDark ? '☀' : '☾';
+      themeBtn.setAttribute('aria-label', isDark ? 'Включить светлую тему' : 'Включить тёмную тему');
+      themeBtn.setAttribute('title', isDark ? 'Светлая тема' : 'Тёмная тема');
+
+      const fsBtn = document.getElementById('btn-fs');
+      const fsLabels = { sm: 'мелкий', md: 'средний', lg: 'крупный' };
+      fsBtn.textContent = state.fs === 'sm' ? 'А−' : (state.fs === 'lg' ? 'А+' : 'А');
+      fsBtn.setAttribute('aria-label', `Размер шрифта: ${fsLabels[state.fs] || 'средний'}`);
+
+      document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#1A1E1C' : '#F7F4EE');
     }
 
-    // Text formatter: escapes HTML, handles **bold**, *italic*, and {{spoiler}}
+    // Complete HTML escaping (NOTE-001)
     function escapeHtml(s) {
-      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function formatRichText(text) {
       let html = escapeHtml(text);
-      html = html.replace(/\{\{([\s\S]*?)\}\}/g, '<span class="spoiler" tabindex="0">$1</span>');
+      const spoilerAttrs = maskMode ? 'class="spoiler" role="button" tabindex="0" aria-pressed="false"' : 'class="spoiler"';
+      html = html.replace(/\{\{([\s\S]*?)\}\}/g, `<span ${spoilerAttrs}>$1</span>`);
       html = html.replace(/\*\*([\s\S]*?)\*\*/g, '<strong>$1</strong>');
       html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
       return html;
@@ -1285,21 +1357,48 @@
       renderTicketList();
     }
 
+    // Dynamic progress & filter counts (BUG-005 & BUG-006)
     function updateProgress() {
-      let ok = 0, mid = 0, none = 0;
+      let ok = 0, mid = 0, none = 0, missing = 0, weakReady = 0;
       APP_DATA.tickets.forEach(t => {
         const s = getStatus(t.id);
         if (s === 'ok') ok++;
         else if (s === 'mid') mid++;
         else none++;
+        if (t.missing) missing++;
+        else if (s !== 'ok') weakReady++;
       });
       const total = APP_DATA.tickets.length;
+      const ready = total - missing;
+
       document.getElementById('prog-pct').textContent = `${ok} из ${total} выучено`;
       document.getElementById('cnt-ok').textContent = ok;
       document.getElementById('cnt-mid').textContent = mid;
       document.getElementById('cnt-none').textContent = none;
+      document.getElementById('cnt-miss').textContent = missing;
       document.getElementById('pb-ok').style.width = `${(ok / total) * 100}%`;
       document.getElementById('pb-mid').style.width = `${(mid / total) * 100}%`;
+
+      // Update all 5 filter chip counts dynamically
+      const chips = {
+        all: `Все (${total})`,
+        none: `Не учила (${none})`,
+        mid: `Плаваю (${mid})`,
+        ok: `Знаю (${ok})`,
+        missing: `Уточнить (${missing})`
+      };
+      Object.keys(chips).forEach(k => {
+        const el = document.querySelector(`#filter-row [data-filter="${k}"]`);
+        if (el) el.textContent = chips[k];
+      });
+
+      // Update exam pool labels dynamically
+      const epReady = document.querySelector('#exam-pool [data-ep="ready"]');
+      const epWeak = document.querySelector('#exam-pool [data-ep="weak"]');
+      const epAll = document.querySelector('#exam-pool [data-ep="all"]');
+      if (epReady) epReady.textContent = `Готовые (${ready})`;
+      if (epWeak) epWeak.textContent = `Сложные (${weakReady})`;
+      if (epAll) epAll.textContent = `Все (${total})`;
     }
 
     function ticketMatchesQuery(tk, q) {
@@ -1344,7 +1443,7 @@
         const stCls = st === 'ok' ? 'pill-ok' : (st === 'mid' ? 'pill-mid' : 'pill-none');
         const hasNote = Boolean((state.notes[tk.id] || '').trim());
         return `
-          <div class="ticket-card ${tk.missing ? 'is-missing' : ''}" data-st="${st}" data-id="${tk.id}">
+          <div class="ticket-card ${tk.missing ? 'is-missing' : ''}" data-st="${st}" data-id="${tk.id}" role="button" tabindex="0">
             <div class="tk-num">${tk.id}</div>
             <div class="tk-body">
               <div class="tk-title">${escapeHtml(tk.title)}</div>
@@ -1359,7 +1458,11 @@
       }).join('');
 
       listEl.querySelectorAll('.ticket-card').forEach(card => {
-        card.addEventListener('click', () => openTicket(Number(card.dataset.id)));
+        const open = () => openTicket(Number(card.dataset.id));
+        card.addEventListener('click', open);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+        });
       });
     }
 
@@ -1374,7 +1477,7 @@
       const tk = APP_DATA.tickets.find(t => t.id === id);
       if (!tk) return;
 
-      document.getElementById('header-title').textContent = `Билет № ${tk.id} из 32`;
+      document.getElementById('header-title').textContent = `Билет № ${tk.id} из ${APP_DATA.tickets.length}`;
       renderDetailBody(tk);
 
       const ta = document.getElementById('notes-textarea');
@@ -1387,13 +1490,23 @@
       showView('view-detail');
     }
 
+    function toggleMaskedElement(el) {
+      if (!maskMode) return;
+      const revealed = el.classList.toggle('revealed');
+      el.setAttribute('aria-pressed', revealed ? 'true' : 'false');
+    }
+
     function renderDetailBody(tk) {
       const container = document.getElementById('detail-content');
       container.classList.toggle('mask-active', maskMode);
-      document.getElementById('btn-mask').classList.toggle('active', maskMode);
+      const maskBtn = document.getElementById('btn-mask');
+      maskBtn.classList.toggle('active', maskMode);
+      maskBtn.setAttribute('aria-pressed', maskMode ? 'true' : 'false');
       document.getElementById('mask-banner').classList.toggle('show', maskMode);
       document.getElementById('mode-full').classList.toggle('active', detailMode === 'full');
       document.getElementById('mode-skel').classList.toggle('active', detailMode === 'skel');
+
+      const formulaAttrs = maskMode ? 'class="formula-block" role="button" tabindex="0" aria-pressed="false"' : 'class="formula-block"';
 
       let html = `
         <div class="detail-header">
@@ -1426,7 +1539,7 @@
               html += `<ul>${blk.items.map(it => `<li>${formatRichText(it)}</li>`).join('')}</ul>`;
             } else if (blk.type === 'formula') {
               html += `
-                <div class="formula-block">
+                <div ${formulaAttrs}>
                   <div class="formula-expr">${escapeHtml(blk.text)}</div>
                   ${blk.desc ? `<div class="formula-desc">${escapeHtml(blk.desc)}</div>` : ''}
                 </div>`;
@@ -1437,14 +1550,13 @@
           html += `</div>`;
         });
       } else {
-        // Skeleton mode also shows formulas of this ticket so student can check them
         const fBlocks = [];
         tk.sections.forEach(sec => sec.blocks.forEach(b => { if (b.type === 'formula') fBlocks.push(b); }));
         if (fBlocks.length) {
           html += `<div class="section-card"><h3>Ключевые формулы билета</h3>`;
           fBlocks.forEach(blk => {
             html += `
-              <div class="formula-block">
+              <div ${formulaAttrs}>
                 <div class="formula-expr">${escapeHtml(blk.text)}</div>
                 ${blk.desc ? `<div class="formula-desc">${escapeHtml(blk.desc)}</div>` : ''}
               </div>`;
@@ -1455,15 +1567,14 @@
 
       container.innerHTML = html;
 
-      // Tap to reveal/hide spoilers & formulas in mask mode
-      container.querySelectorAll('.spoiler').forEach(el => {
-        el.addEventListener('click', () => {
-          if (maskMode) el.classList.toggle('revealed');
-        });
-      });
-      container.querySelectorAll('.formula-block').forEach(el => {
-        el.addEventListener('click', () => {
-          if (maskMode) el.classList.toggle('revealed');
+      // Click + keyboard Enter/Space support for spoilers & formula blocks (A11Y-002)
+      container.querySelectorAll('.spoiler, .formula-block').forEach(el => {
+        el.addEventListener('click', () => toggleMaskedElement(el));
+        el.addEventListener('keydown', (e) => {
+          if (maskMode && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            toggleMaskedElement(el);
+          }
         });
       });
     }
@@ -1474,28 +1585,73 @@
       });
     }
 
-    // ========== FORMULAS FLASHCARDS ==========
-    function rebuildFormulaDeck(shuffle = false) {
+    // ========== FORMULAS FLASHCARDS (BUG-004 + auto-shuffle on round end) ==========
+    function shuffleArray(arr, avoidFirstId = null) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      if (avoidFirstId !== null && arr.length > 1 && arr[0].id === avoidFirstId) {
+        const swapIdx = 1 + Math.floor(Math.random() * (arr.length - 1));
+        [arr[0], arr[swapIdx]] = [arr[swapIdx], arr[0]];
+      }
+      return arr;
+    }
+
+    function rebuildFormulaDeck(shuffle = false, notify = false) {
+      const prevId = fcDeck[fcIndex] ? fcDeck[fcIndex].id : null;
       fcDeck = APP_DATA.formulas.filter(f => {
         const isOk = Boolean(state.formulaOk[f.id]);
         if (fcFilter === 'ok') return isOk;
         if (fcFilter === 'todo') return !isOk;
         return true;
       });
-      if (shuffle) {
-        for (let i = fcDeck.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [fcDeck[i], fcDeck[j]] = [fcDeck[j], fcDeck[i]];
-        }
+      if (shuffle && fcDeck.length > 1) {
+        shuffleArray(fcDeck, prevId);
       }
       fcIndex = 0;
+      fcFlipped = false;
+      fcDeckInitialized = true;
+      renderFormulaCard();
+      if (notify && shuffle && fcDeck.length > 1) {
+        showToast('Колода перемешана 🔀');
+      }
+    }
+
+    function advanceFormulaCard(removedCurrent = false, lastCardId = null) {
+      fcFlipped = false;
+      if (!fcDeck.length) {
+        renderFormulaCard();
+        return;
+      }
+      if (removedCurrent) {
+        if (fcIndex >= fcDeck.length) {
+          if (fcDeck.length > 1) {
+            shuffleArray(fcDeck, lastCardId);
+            showToast('Круг пройден — карточки перемешаны 🔀');
+          }
+          fcIndex = 0;
+        }
+      } else {
+        if (fcIndex + 1 >= fcDeck.length) {
+          if (fcDeck.length > 1) {
+            shuffleArray(fcDeck, lastCardId);
+            showToast('Круг пройден — карточки перемешаны 🔀');
+          }
+          fcIndex = 0;
+        } else {
+          fcIndex++;
+        }
+      }
       renderFormulaCard();
     }
 
     function renderFormulaCard() {
       const box = document.getElementById('fc-container');
+      const totalF = APP_DATA.formulas.length;
       const okCount = APP_DATA.formulas.filter(f => state.formulaOk[f.id]).length;
-      const todoCount = APP_DATA.formulas.length - okCount;
+      const todoCount = totalF - okCount;
+      document.querySelector('#fc-filter [data-ff="all"]').textContent = `Все (${totalF})`;
       document.querySelector('#fc-filter [data-ff="ok"]').textContent = `Знаю (${okCount})`;
       document.querySelector('#fc-filter [data-ff="todo"]').textContent = `Повторить (${todoCount})`;
 
@@ -1509,7 +1665,7 @@
 
       box.innerHTML = `
         <div class="fc-stage">
-          <div class="fc-card" id="fc-card">
+          <div class="fc-card ${fcFlipped ? 'flipped' : ''}" id="fc-card" role="button" tabindex="0" aria-label="Карточка формулы: ${escapeHtml(f.name)}. Нажмите, чтобы перевернуть">
             <div class="fc-face fc-front">
               <div class="fc-top-meta">
                 <span class="pill pill-note">Билет № ${f.ticket}</span>
@@ -1546,9 +1702,17 @@
       `;
 
       const cardEl = document.getElementById('fc-card');
+      const flip = () => {
+        fcFlipped = !fcFlipped;
+        cardEl.classList.toggle('flipped', fcFlipped);
+      };
       cardEl.addEventListener('click', (e) => {
         if (e.target.closest('#fc-goto-ticket')) return;
-        cardEl.classList.toggle('flipped');
+        flip();
+      });
+      cardEl.addEventListener('keydown', (e) => {
+        if (e.target.closest('#fc-goto-ticket')) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); }
       });
 
       document.getElementById('fc-goto-ticket').addEventListener('click', (e) => {
@@ -1560,30 +1724,36 @@
       document.getElementById('fc-mark-ok').addEventListener('click', () => {
         state.formulaOk[f.id] = true;
         saveState();
-        if (fcFilter === 'todo') { fcDeck.splice(fcIndex, 1); }
-        else { fcIndex = (fcIndex + 1) % fcDeck.length; }
-        renderFormulaCard();
+        if (fcFilter === 'todo') {
+          fcDeck.splice(fcIndex, 1);
+          advanceFormulaCard(true, f.id);
+        } else {
+          advanceFormulaCard(false, f.id);
+        }
       });
 
       document.getElementById('fc-mark-todo').addEventListener('click', () => {
         state.formulaOk[f.id] = false;
         saveState();
-        if (fcFilter === 'ok') { fcDeck.splice(fcIndex, 1); }
-        else { fcIndex = (fcIndex + 1) % fcDeck.length; }
-        renderFormulaCard();
+        if (fcFilter === 'ok') {
+          fcDeck.splice(fcIndex, 1);
+          advanceFormulaCard(true, f.id);
+        } else {
+          advanceFormulaCard(false, f.id);
+        }
       });
 
       document.getElementById('fc-prev').addEventListener('click', () => {
+        fcFlipped = false;
         fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length;
         renderFormulaCard();
       });
       document.getElementById('fc-next').addEventListener('click', () => {
-        fcIndex = (fcIndex + 1) % fcDeck.length;
-        renderFormulaCard();
+        advanceFormulaCard(false, f.id);
       });
     }
 
-    // ========== EXAM SIMULATOR ==========
+    // ========== EXAM SIMULATOR (BUG-002 & BUG-003 fixed) ==========
     function drawExamTickets() {
       let pool = APP_DATA.tickets.filter(t => {
         if (examPool === 'ready') return !t.missing;
@@ -1592,7 +1762,7 @@
       });
       if (!pool.length) {
         document.getElementById('exam-result').innerHTML =
-          '<div class="empty-state">Все готовые билеты уже отмечены как «Знаю»! Переключи набор на «Готовые (29)» или «Все 32».</div>';
+          '<div class="empty-state">Все готовые билеты уже отмечены как «Знаю»! Переключи набор на «Готовые» или «Все».</div>';
         return;
       }
 
@@ -1604,8 +1774,9 @@
         drawn.push(copy.splice(idx, 1)[0]);
       }
 
-      // Reset & start timer automatically? Let's reset to 00:00 so user can hit Start when ready
-      resetTimer();
+      // Auto-start fresh timer for newly drawn ticket(s) (BUG-002)
+      startFreshTimer();
+      showToast('Билет вытянут · таймер запущен ⏱');
 
       const res = document.getElementById('exam-result');
       res.innerHTML = drawn.map(tk => `
@@ -1633,6 +1804,7 @@
       });
       res.querySelectorAll('.exam-open-full').forEach(btn => {
         btn.addEventListener('click', () => {
+          pauseTimer(true);
           switchTab('tickets', false);
           openTicket(Number(btn.dataset.id));
         });
@@ -1645,19 +1817,34 @@
       return `${m}:${s}`;
     }
 
+    function startFreshTimer() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      timerSec = 0;
+      document.getElementById('timer-display').textContent = '00:00';
+      startTimer();
+    }
+
+    function startTimer() {
+      if (timerId) return;
+      timerId = setInterval(() => {
+        timerSec++;
+        document.getElementById('timer-display').textContent = formatTime(timerSec);
+      }, 1000);
+      document.getElementById('btn-timer-toggle').textContent = '⏸ Пауза';
+      document.getElementById('timer-status').textContent = 'Идёт отсчёт...';
+    }
+
+    function pauseTimer(isAuto = false) {
+      if (!timerId) return;
+      clearInterval(timerId);
+      timerId = null;
+      document.getElementById('btn-timer-toggle').textContent = '▶ Старт';
+      document.getElementById('timer-status').textContent = isAuto ? 'На паузе (ты уходила со вкладки)' : 'На паузе';
+    }
+
     function toggleTimer() {
-      const btn = document.getElementById('btn-timer-toggle');
-      if (timerId) {
-        clearInterval(timerId);
-        timerId = null;
-        btn.textContent = '▶ Старт';
-      } else {
-        timerId = setInterval(() => {
-          timerSec++;
-          document.getElementById('timer-display').textContent = formatTime(timerSec);
-        }, 1000);
-        btn.textContent = '⏸ Пауза';
-      }
+      if (timerId) pauseTimer(false);
+      else startTimer();
     }
 
     function resetTimer() {
@@ -1665,18 +1852,27 @@
       timerSec = 0;
       document.getElementById('timer-display').textContent = '00:00';
       document.getElementById('btn-timer-toggle').textContent = '▶ Старт';
+      document.getElementById('timer-status').textContent = 'Таймер ответа';
     }
 
     // ========== NAVIGATION & EVENTS ==========
     function switchTab(tab, openList = true) {
+      // Auto-pause exam timer when leaving exam tab (BUG-003)
+      if (currentTab === 'exam' && tab !== 'exam' && timerId) {
+        pauseTimer(true);
+      }
+
       currentTab = tab;
       document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+
       if (tab === 'tickets') {
-        document.getElementById('header-title').textContent = 'Экономика · 32 билета';
+        document.getElementById('header-title').textContent = `Экономика · ${APP_DATA.tickets.length} билета`;
         if (openList) showView('view-tickets');
       } else if (tab === 'formulas') {
-        document.getElementById('header-title').textContent = 'Формулы · 25 карточек';
-        rebuildFormulaDeck(false);
+        document.getElementById('header-title').textContent = `Формулы · ${APP_DATA.formulas.length} карточек`;
+        // Preserve formula position & flip state when returning to tab (BUG-004)
+        if (!fcDeckInitialized) rebuildFormulaDeck(false, false);
+        else renderFormulaCard();
         showView('view-formulas');
       } else if (tab === 'exam') {
         document.getElementById('header-title').textContent = 'Симулятор экзамена';
@@ -1701,15 +1897,30 @@
       applyAppearance();
     });
 
-    document.getElementById('btn-info').addEventListener('click', () => {
-      document.getElementById('modal-info').classList.add('show');
+    // Modal with Escape key & focus return (A11Y-003)
+    const modalEl = document.getElementById('modal-info');
+    function openModal() {
+      modalEl.classList.add('show');
+      document.getElementById('btn-close-modal').focus();
+    }
+    function closeModal() {
+      modalEl.classList.remove('show');
+      document.getElementById('btn-info').focus();
+    }
+
+    document.getElementById('btn-info').addEventListener('click', openModal);
+    document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+    modalEl.addEventListener('click', (e) => {
+      if (e.target.id === 'modal-info') closeModal();
     });
-    document.getElementById('btn-close-modal').addEventListener('click', () => {
-      document.getElementById('modal-info').classList.remove('show');
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modalEl.classList.contains('show')) {
+        e.preventDefault();
+        closeModal();
+      }
     });
-    document.getElementById('modal-info').addEventListener('click', (e) => {
-      if (e.target.id === 'modal-info') e.target.classList.remove('show');
-    });
+
+    // Reset progress (BUG-001 fixed: also updates open detail view!)
     document.getElementById('btn-reset-progress').addEventListener('click', () => {
       if (confirm('Сбросить статусы всех билетов и формул? (Твои заметки останутся нетронутыми.)')) {
         state.statuses = {};
@@ -1717,8 +1928,13 @@
         saveState();
         updateProgress();
         renderTicketList();
-        if (currentTab === 'formulas') rebuildFormulaDeck(false);
-        document.getElementById('modal-info').classList.remove('show');
+        if (currentTicketId !== null) {
+          updateDetailStatusUI(getStatus(currentTicketId));
+        }
+        fcDeckInitialized = false;
+        if (currentTab === 'formulas') rebuildFormulaDeck(false, false);
+        closeModal();
+        showToast('Прогресс сброшен');
       }
     });
 
@@ -1739,7 +1955,7 @@
 
     // Detail controls
     document.getElementById('btn-back').addEventListener('click', () => {
-      document.getElementById('header-title').textContent = 'Экономика · 32 билета';
+      document.getElementById('header-title').textContent = `Экономика · ${APP_DATA.tickets.length} билета`;
       showView('view-tickets');
     });
 
@@ -1761,10 +1977,16 @@
     });
 
     document.getElementById('btn-reveal-all').addEventListener('click', () => {
-      document.querySelectorAll('#detail-content .spoiler, #detail-content .formula-block').forEach(el => el.classList.add('revealed'));
+      document.querySelectorAll('#detail-content .spoiler, #detail-content .formula-block').forEach(el => {
+        el.classList.add('revealed');
+        if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', 'true');
+      });
     });
     document.getElementById('btn-hide-all').addEventListener('click', () => {
-      document.querySelectorAll('#detail-content .spoiler, #detail-content .formula-block').forEach(el => el.classList.remove('revealed'));
+      document.querySelectorAll('#detail-content .spoiler, #detail-content .formula-block').forEach(el => {
+        el.classList.remove('revealed');
+        if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', 'false');
+      });
     });
 
     document.querySelectorAll('#detail-status-grid .st-btn').forEach(btn => {
@@ -1818,10 +2040,10 @@
       btn.addEventListener('click', () => {
         fcFilter = btn.dataset.ff;
         document.querySelectorAll('#fc-filter .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
-        rebuildFormulaDeck(false);
+        rebuildFormulaDeck(false, false);
       });
     });
-    document.getElementById('fc-shuffle').addEventListener('click', () => rebuildFormulaDeck(true));
+    document.getElementById('fc-shuffle').addEventListener('click', () => rebuildFormulaDeck(true, true));
 
     // Exam controls
     document.querySelectorAll('#exam-count .seg-btn').forEach(btn => {
@@ -1839,6 +2061,18 @@
     document.getElementById('btn-draw').addEventListener('click', drawExamTickets);
     document.getElementById('btn-timer-toggle').addEventListener('click', toggleTimer);
     document.getElementById('btn-timer-reset').addEventListener('click', resetTimer);
+
+    // Pause exam timer if browser tab goes hidden
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && timerId) pauseTimer(true);
+    });
+
+    // Safe PWA Service Worker registration (only on HTTPS/localhost, silent on file://)
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
 
     // Init
     applyAppearance();
