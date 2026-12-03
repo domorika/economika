@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Экономика" />
+  <meta name="theme-color" content="#F7F4EE" id="meta-theme-color" />
+  <title>Экономика отрасли · Тренажёр билетов</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%23567A68'/%3E%3Cpath d='M34 36h36a14 14 0 0 1 14 14v36H48a14 14 0 0 1-14-14V36z' fill='none' stroke='%23F7F4EE' stroke-width='7' stroke-linejoin='round'/%3E%3Cpath d='M48 54h22M48 68h16' stroke='%23F7F4EE' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23567A68'/%3E%3Cpath d='M52 54h54a20 20 0 0 1 20 20v54H72a20 20 0 0 1-20-20V54z' fill='none' stroke='%23F7F4EE' stroke-width='10' stroke-linejoin='round'/%3E%3Cpath d='M72 82h34M72 104h24' stroke='%23F7F4EE' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      /* Light Theme: Cozy Minimalism + Sage Green */
+      --bg: #F7F4EE;
+      --surface: #FFFDF9;
+      --surface-2: #EFECE4;
+      --surface-3: #E6E2D8;
+      --border: #E5E0D5;
+      --text: #252C28;
+      --text-muted: #66736C;
+      --accent: #567A68;
+      --accent-hover: #466656;
+      --accent-soft: #E5EFE9;
+      --accent-text: #3A594A;
+      --shadow: 0 2px 10px rgba(36, 48, 41, 0.05);
+      --shadow-lg: 0 8px 24px rgba(36, 48, 41, 0.09);
+
+      /* Statuses */
+      --st-none-bg: #ECE9E1;
+      --st-none-fg: #6E7973;
+      --st-mid-bg: #F9EEDB;
+      --st-mid-fg: #A36C25;
+      --st-ok-bg: #E2F0E7;
+      --st-ok-fg: #366B4F;
+      --st-miss-bg: #F8E8E8;
+      --st-miss-fg: #9F4D4D;
+
+      /* Spoiler (Замазка) */
+      --spoiler-bg: #DDE8E1;
+      --spoiler-border: #B9CFC2;
+      --spoiler-reveal-bg: #EDF4F0;
+
+      /* Formula */
+      --formula-bg: #EFF5F1;
+      --formula-border: #567A68;
+
+      --radius: 16px;
+      --radius-sm: 11px;
+      --base-fs: 15.5px;
+      --nav-h: 64px;
+      --header-h: 56px;
+    }
+
+    [data-theme="dark"] {
+      /* Dark Theme: Stylish Low-Contrast Graphite + Gentle Mint */
+      --bg: #1A1E1C;
+      --surface: #232826;
+      --surface-2: #2B322F;
+      --surface-3: #333B37;
+      --border: #313935;
+      --text: #D7E0DC;
+      --text-muted: #909F98;
+      --accent: #7BC2A8;
+      --accent-hover: #8DD0B7;
+      --accent-soft: rgba(123, 194, 168, 0.14);
+      --accent-text: #98D7C0;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+      --shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.32);
+
+      --st-none-bg: #2C3330;
+      --st-none-fg: #93A19A;
+      --st-mid-bg: rgba(217, 167, 96, 0.14);
+      --st-mid-fg: #D8AC6E;
+      --st-ok-bg: rgba(123, 194, 168, 0.15);
+      --st-ok-fg: #84CBB1;
+      --st-miss-bg: rgba(212, 130, 130, 0.15);
+      --st-miss-fg: #D89494;
+
+      --spoiler-bg: #2E3D37;
+      --spoiler-border: #445C52;
+      --spoiler-reveal-bg: rgba(123, 194, 168, 0.12);
+
+      --formula-bg: #202B27;
+      --formula-border: #7BC2A8;
+    }
+
+    [data-fs="sm"] { --base-fs: 14px; }
+    [data-fs="md"] { --base-fs: 15.5px; }
+    [data-fs="lg"] { --base-fs: 17.5px; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: var(--base-fs);
+      line-height: 1.55;
+      min-height: 100%;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overscroll-behavior-y: none;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: var(--bg);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 650;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      height: 34px;
+      min-width: 34px;
+      padding: 0 9px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    /* Main Container */
+    .app-main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 14px calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 22px);
+    }
+
+    .view { display: none; animation: fadeIn 0.18s ease; }
+    .view.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Progress Summary Card */
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .progress-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .progress-title {
+      font-weight: 650;
+      font-size: 15px;
+    }
+
+    .progress-pct {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--accent-text);
+    }
+
+    .progress-bar-track {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 10px;
+    }
+
+    .pb-ok { background: var(--accent); transition: width 0.35s ease; }
+    .pb-mid { background: var(--st-mid-fg); opacity: 0.65; transition: width 0.35s ease; }
+
+    .progress-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .stat-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* Search & Filters */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 38px 11px 38px;
+      color: var(--text);
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--surface-2);
+      border: none;
+      color: var(--text-muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    /* Ticket List Cards */
+    .ticket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .ticket-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+
+    .ticket-card:active { transform: scale(0.985); }
+
+    .ticket-card.is-missing {
+      border-style: dashed;
+      border-color: color-mix(in srgb, var(--st-miss-fg) 45%, var(--border));
+    }
+
+    .tk-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .ticket-card[data-st="ok"] .tk-num { background: var(--st-ok-bg); color: var(--st-ok-fg); }
+    .ticket-card[data-st="mid"] .tk-num { background: var(--st-mid-bg); color: var(--st-mid-fg); }
+    .ticket-card.is-missing .tk-num { background: var(--st-miss-bg); color: var(--st-miss-fg); }
+
+    .tk-body { flex: 1; min-width: 0; }
+    .tk-title {
+      font-weight: 580;
+      font-size: 14.5px;
+      line-height: 1.38;
+      margin-bottom: 6px;
+    }
+
+    .tk-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    .pill-none { background: var(--st-none-bg); color: var(--st-none-fg); }
+    .pill-mid { background: var(--st-mid-bg); color: var(--st-mid-fg); }
+    .pill-ok { background: var(--st-ok-bg); color: var(--st-ok-fg); }
+    .pill-miss { background: var(--st-miss-bg); color: var(--st-miss-fg); }
+    .pill-note { background: var(--accent-soft); color: var(--accent-text); }
+
+    /* Ticket Detail View */
+    .detail-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .detail-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .seg-toggle {
+      display: inline-flex;
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 3px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .detail-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .detail-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+
+    .detail-title {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+      line-height: 1.35;
+      font-weight: 700;
+    }
+
+    .detail-source {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .mask-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+      color: var(--accent-text);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .mask-banner.show { display: flex; }
+
+    .mask-mini-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Skeleton Card */
+    .skeleton-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 13px 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .skeleton-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-text);
+      margin-bottom: 8px;
+    }
+
+    .skeleton-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: calc(var(--base-fs) - 0.5px);
+    }
+
+    .skeleton-list li { margin-bottom: 5px; }
+    .skeleton-list li:last-child { margin-bottom: 0; }
+
+    /* Content Sections */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      margin-bottom: 11px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-card h3 {
+      margin: 0 0 10px 0;
+      font-size: 15.5px;
+      color: var(--accent-text);
+      font-weight: 700;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-card p {
+      margin: 0 0 9px 0;
+    }
+    .section-card p:last-child { margin-bottom: 0; }
+
+    .section-card ul {
+      margin: 4px 0 9px 0;
+      padding-left: 19px;
+    }
+    .section-card li {
+      margin-bottom: 6px;
+    }
+    .section-card li:last-child { margin-bottom: 0; }
+
+    .formula-block {
+      background: var(--formula-bg);
+      border-left: 3.5px solid var(--formula-border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin: 10px 0;
+    }
+
+    .formula-expr {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-weight: 700;
+      font-size: calc(var(--base-fs) + 0.5px);
+      color: var(--accent-text);
+      text-align: center;
+      margin-bottom: 5px;
+      word-break: break-word;
+    }
+
+    .formula-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .missing-alert {
+      background: var(--st-miss-bg);
+      border: 1px solid color-mix(in srgb, var(--st-miss-fg) 35%, transparent);
+      color: var(--st-miss-fg);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      margin-bottom: 12px;
+    }
+
+    /* Spoiler (Замазка) styling */
+    .spoiler {
+      display: inline;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .mask-active .spoiler {
+      background: var(--spoiler-bg);
+      color: transparent;
+      border: 1px dashed var(--spoiler-border);
+      padding: 0 4px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .mask-active .spoiler.revealed {
+      background: var(--spoiler-reveal-bg);
+      color: var(--text);
+      border-color: transparent;
+    }
+
+    .mask-active .formula-block .formula-expr {
+      background: var(--spoiler-bg);
+      color: transparent;
+      border-radius: 8px;
+      padding: 4px 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .mask-active .formula-block.revealed .formula-expr {
+      background: transparent;
+      color: var(--accent-text);
+    }
+
+    /* Personal Notes Box */
+    .notes-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+      margin-top: 12px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .notes-saved {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent-text);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .notes-saved.show { opacity: 1; }
+
+    .notes-textarea {
+      width: 100%;
+      min-height: 82px;
+      resize: vertical;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.45;
+      outline: none;
+    }
+    .notes-textarea:focus { border-color: var(--accent); }
+
+    /* Detail Status & Prev/Next Bar */
+    .status-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .status-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .st-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      padding: 9px 6px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .st-btn.active[data-v="none"] { background: var(--st-none-bg); color: var(--st-none-fg); border-color: var(--st-none-fg); }
+    .st-btn.active[data-v="mid"] { background: var(--st-mid-bg); color: var(--st-mid-fg); border-color: var(--st-mid-fg); }
+    .st-btn.active[data-v="ok"] { background: var(--st-ok-bg); color: var(--st-ok-fg); border-color: var(--st-ok-fg); }
+
+    .nav-prev-next {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pn-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    .pn-btn:disabled { opacity: 0.4; cursor: default; }
+
+    /* Formulas Flashcards View */
+    .fc-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .fc-stage {
+      perspective: 1100px;
+      margin: 8px 0 14px;
+    }
+
+    .fc-card {
+      position: relative;
+      width: 100%;
+      min-height: 270px;
+      transform-style: preserve-3d;
+      transition: transform 0.48s cubic-bezier(0.22, 0.85, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .fc-card.flipped { transform: rotateY(180deg); }
+
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 20px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .fc-back {
+      transform: rotateY(180deg);
+      background: var(--surface);
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    }
+
+    .fc-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .fc-center {
+      text-align: center;
+      margin: auto 0;
+      padding: 10px 0;
+    }
+
+    .fc-name {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .fc-formula-big {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-text);
+      background: var(--formula-bg);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+      border-radius: 12px;
+      padding: 14px 12px;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .fc-vars {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .fc-hint {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .fc-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 12px 16px;
+      border-radius: 13px;
+      font-size: 14.5px;
+      font-weight: 650;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 13px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    /* Exam Simulator View */
+    .exam-setup {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .exam-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .exam-label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      border-radius: 13px;
+      padding: 10px 14px;
+      margin-top: 12px;
+    }
+
+    .timer-display {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent-text);
+      letter-spacing: 0.03em;
+    }
+
+    .exam-drawn-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .exam-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .exam-skel-reveal {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+    .exam-skel-reveal.show { display: block; }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .nav-item svg { width: 22px; height: 22px; stroke-width: 2; }
+    .nav-item.active { color: var(--accent-text); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 20, 18, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal-sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 480px;
+      padding: 18px 18px 20px;
+      box-shadow: var(--shadow-lg);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-sheet h3 { margin: 0 0 10px 0; font-size: 16.5px; }
+    .modal-sheet p { margin: 0 0 10px 0; font-size: 13.5px; color: var(--text-muted); }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 14.5px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-dot">Э</div>
+      <div class="brand-title" id="header-title">Экономика · 32 билета</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btn-fs" title="Размер шрифта" aria-label="Размер шрифта">А</button>
+      <button class="icon-btn" id="btn-theme" title="Переключить тему" aria-label="Тема"></button>
+      <button class="icon-btn" id="btn-info" title="Справка и сброс" aria-label="Настройки">⚙</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- VIEW 1: TICKETS LIST -->
+    <section id="view-tickets" class="view active">
+      <div class="progress-card">
+        <div class="progress-top">
+          <span class="progress-title">Прогресс подготовки</span>
+          <span class="progress-pct" id="prog-pct">0 из 32</span>
+        </div>
+        <div class="progress-bar-track">
+          <div class="pb-ok" id="pb-ok" style="width:0%"></div>
+          <div class="pb-mid" id="pb-mid" style="width:0%"></div>
+        </div>
+        <div class="progress-stats">
+          <span><i class="stat-dot" style="background:var(--accent)"></i>Знаю: <b id="cnt-ok">0</b></span>
+          <span><i class="stat-dot" style="background:var(--st-mid-fg)"></i>Плаваю: <b id="cnt-mid">0</b></span>
+          <span><i class="stat-dot" style="background:var(--st-none-fg)"></i>Не учила: <b id="cnt-none">32</b></span>
+          <span><i class="stat-dot" style="background:var(--st-miss-fg)"></i>Уточнить: <b>3</b></span>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="search-input" class="search-input" placeholder="Поиск по билетам, терминам, формулам..." autocomplete="off" />
+        <button id="search-clear" class="search-clear" aria-label="Очистить">×</button>
+      </div>
+
+      <div class="filter-row" id="filter-row">
+        <button class="chip active" data-filter="all">Все (32)</button>
+        <button class="chip" data-filter="none">Не учила</button>
+        <button class="chip" data-filter="mid">Плаваю</button>
+        <button class="chip" data-filter="ok">Знаю</button>
+        <button class="chip" data-filter="missing">Уточнить (3)</button>
+      </div>
+
+      <div class="ticket-list" id="ticket-list"></div>
+    </section>
+
+    <!-- VIEW 1B: TICKET DETAIL -->
+    <section id="view-detail" class="view">
+      <div class="detail-bar">
+        <button class="back-btn" id="btn-back">← К списку</button>
+        <div class="detail-controls">
+          <div class="seg-toggle">
+            <button class="seg-btn active" id="mode-full">Полный</button>
+            <button class="seg-btn" id="mode-skel">Скелет</button>
+          </div>
+          <button class="icon-btn" id="btn-mask" title="Режим замазки (самопроверка)">👁 Замазка</button>
+        </div>
+      </div>
+
+      <div class="mask-banner" id="mask-banner">
+        <span>Нажимай на скрытые слова, чтобы проверить себя</span>
+        <div style="display:flex;gap:5px;">
+          <button class="mask-mini-btn" id="btn-reveal-all">Открыть</button>
+          <button class="mask-mini-btn" id="btn-hide-all">Спрятать</button>
+        </div>
+      </div>
+
+      <div id="detail-content"></div>
+
+      <div class="notes-box">
+        <div class="notes-header">
+          <span>Мои заметки к билету</span>
+          <span class="notes-saved" id="notes-saved">Сохранено ✓</span>
+        </div>
+        <textarea id="notes-textarea" class="notes-textarea" placeholder="Сюда можно записать подсказки от преподавателя, дополнения по билетам 2, 24, 26 или свои ассоциации..."></textarea>
+      </div>
+
+      <div class="status-bar">
+        <div class="status-label">Как хорошо выучен этот билет?</div>
+        <div class="status-grid" id="detail-status-grid">
+          <button class="st-btn" data-v="none">Не учила</button>
+          <button class="st-btn" data-v="mid">Плаваю</button>
+          <button class="st-btn" data-v="ok">Знаю ✓</button>
+        </div>
+      </div>
+
+      <div class="nav-prev-next">
+        <button class="pn-btn" id="btn-prev">← Предыдущий</button>
+        <button class="pn-btn" id="btn-next">Следующий →</button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: FORMULAS -->
+    <section id="view-formulas" class="view">
+      <div class="fc-toolbar">
+        <div class="seg-toggle" id="fc-filter">
+          <button class="seg-btn active" data-ff="all">Все (25)</button>
+          <button class="seg-btn" data-ff="todo">Повторить</button>
+          <button class="seg-btn" data-ff="ok">Знаю</button>
+        </div>
+        <button class="icon-btn" id="fc-shuffle" title="Перемешать">🔀 Перемешать</button>
+      </div>
+
+      <div id="fc-container"></div>
+    </section>
+
+    <!-- VIEW 3: EXAM SIMULATOR -->
+    <section id="view-exam" class="view">
+      <div class="exam-setup">
+        <div class="exam-row">
+          <span class="exam-label">Сколько билетов тянуть:</span>
+          <div class="seg-toggle" id="exam-count">
+            <button class="seg-btn active" data-ec="1">1 билет</button>
+            <button class="seg-btn" data-ec="2">2 билета</button>
+          </div>
+        </div>
+        <div class="exam-row">
+          <span class="exam-label">Из какого набора:</span>
+          <div class="seg-toggle" id="exam-pool">
+            <button class="seg-btn active" data-ep="ready">Готовые (29)</button>
+            <button class="seg-btn" data-ep="weak">Сложные</button>
+            <button class="seg-btn" data-ep="all">Все 32</button>
+          </div>
+        </div>
+        <button class="btn-primary" id="btn-draw" style="width:100%;">🎲 Вытянуть билет</button>
+
+        <div class="timer-box">
+          <div>
+            <div style="font-size:11.5px;color:var(--text-muted);">Таймер ответа</div>
+            <div class="timer-display" id="timer-display">00:00</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="icon-btn" id="btn-timer-toggle">▶ Старт</button>
+            <button class="icon-btn" id="btn-timer-reset">↺</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="exam-result">
+        <div class="empty-state">Нажми «Вытянуть билет», чтобы потренироваться отвечать как на настоящем экзамене.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Tab Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="tickets">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Билеты</span>
+    </button>
+    <button class="nav-item" data-tab="formulas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 10h8M8 14h5"/></svg>
+      <span>Формулы</span>
+    </button>
+    <button class="nav-item" data-tab="exam">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <span>Экзамен</span>
+    </button>
+  </nav>
+
+  <!-- Info / Settings Modal -->
+  <div class="modal-backdrop" id="modal-info">
+    <div class="modal-sheet">
+      <h3>О тренажёре</h3>
+      <p>Все 32 экзаменационных билета по дисциплине «Экономика отрасли» (09.02.07). Весь твой прогресс и заметки хранятся локально в памяти твоего телефона — приложение работает даже без интернета.</p>
+      <p><b>Как добавить как приложение:</b><br>• iPhone (Safari): кнопка «Поделиться» → «На экран „Домой“».<br>• Android (Chrome): меню ⋮ → «Добавить на главный экран».</p>
+      <p><b>Свайпы:</b> внутри билета можно листать свайпом влево и вправо.</p>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="btn-secondary" id="btn-reset-progress" style="flex:1;color:var(--st-miss-fg);">Сбросить прогресс</button>
+        <button class="btn-primary" id="btn-close-modal" style="flex:1;">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APP_DATA = {"tickets": [{"id": 1, "title": "Место отрасли в национальной экономике и перспективы её развития", "missing": false, "source": "Тетрадь + учебник § 1.1 (с. 10–13)", "skeleton": ["Определения: экономика, отрасль, межотраслевой комплекс", "Две сферы общественного производства (материальная и непроизводственная) и международная классификация", "Деление промышленности по российской статистике (тяжёлая, лёгкая, пищевая)", "Структурная перестройка экономики РФ: 3 главных направления", "Проблема сырьевой ориентации и перспективы наукоёмких высокотехнологичных отраслей"], "sections": [{"heading": "Основные понятия", "blocks": [{"type": "p", "text": "**Экономика** любой страны представляет собой {{единый комплекс взаимосвязанных отраслей}}. Каждое государство формирует уникальный комплекс отраслей народного хозяйства с учётом национальных традиций, географических условий, трудовых навыков и международного сотрудничества."}, {"type": "p", "text": "**Отрасль** — это {{совокупность предприятий и организаций, характеризующихся общностью выпускаемой продукции, технологии производства, основных фондов, профессиональной подготовки работающих и удовлетворяемых потребностей}}."}, {"type": "p", "text": "**Межотраслевой комплекс** — это {{интеграционная структура, характеризующаяся взаимодействием различных отраслей и их элементов, разных стадий производства и распределения продукта}} (например, топливно-энергетический, машиностроительный, агропромышленный, строительный комплексы)."}]}, {"heading": "Сферы производства и структура отраслей", "blocks": [{"type": "p", "text": "По участию в создании совокупного общественного продукта и национального дохода выделяют **две крупные сферы**:"}, {"type": "ul", "items": ["**Материальное производство:** {{промышленность, сельское и лесное хозяйство, грузовой транспорт, связь (обслуживающая производство), строительство, торговля, общественное питание, информационно-вычислительное обслуживание}}.", "**Непроизводственная сфера:** {{ЖКХ, пассажирский транспорт, связь для населения, здравоохранение, образование, культура и искусство, наука, кредитование и страхование, аппарат органов управления}}."]}, {"type": "p", "text": "По **международной статистике** экономику делят на {{отрасли, производящие товары, и отрасли, оказывающие услуги}}."}, {"type": "p", "text": "По **российской статистике** промышленность подразделяется на три группы:"}, {"type": "ul", "items": ["**Тяжёлая:** электроэнергетика, топливная, чёрная и цветная металлургия, машиностроение, химическая и нефтехимическая, лесная/ЦБП, стройматериалы.", "**Лёгкая:** текстильная, швейная, кожевенная, обувная, меховая.", "**Пищевая:** пищевкусовая, мясная, молочная, рыбная."]}]}, {"heading": "Структурная перестройка и перспективы развития", "blocks": [{"type": "p", "text": "**Эффективной** признаётся структура экономики, гарантирующая устойчивый экономический рост, выход на передовые рубежи НТП и высокий уровень жизни населения."}, {"type": "p", "text": "**Три основных направления структурной перестройки экономики России:**"}, {"type": "ul", "items": ["{{развитие отраслей, продукция которых пользуется спросом на внутреннем и внешнем рынках}};", "{{создание условий для развития перспективных наукоёмких производств}};", "{{свёртывание и перепрофилирование объективно ненужных и недееспособных предприятий}}."]}, {"type": "p", "text": "**Главная проблема и перспективы:** в структуре российской промышленности наблюдается сырьевой перекос (рост доли добывающих отраслей ТЭК и металлургии и падение обрабатывающих). Перспективы связаны с концентрацией усилий в отраслях с конкурентными преимуществами: {{авиационная и аэрокосмическая промышленность, ядерная энергетика, приборостроение и сфера высоких технологий}} (более 3 тыс. отечественных высоких технологий способны увеличить долю РФ на мировом наукоёмком рынке с 0,3% до 10–12%)."}]}]}, {"id": 2, "title": "Экономика IT-отрасли. Содержательное направление развития информационных технологий", "missing": true, "missing_note": "Глава временно отмечена как отсутствующая — нет в тетради и базовом учебнике Грибова/Грузинова. Уточни у преподавателя нужный материал и впиши его в «Мои заметки» ниже (или скинь мне для обновления приложения).", "source": "Уточнить у преподавателя", "skeleton": ["Раздел отсутствует в текущем конспекте", "Уточнить у преподавателя список тезисов / источник для ответа"], "sections": [{"heading": "Раздел ожидает уточнения у преподавателя", "blocks": [{"type": "note", "text": "По билету № 2 нет записей в тетради и учебнике. После консультации с преподавателем можно сохранить опорный конспект прямо в блоке «Мои заметки» ниже — они автоматически сохранятся в памяти телефона."}]}]}, {"id": 3, "title": "Организация и её отраслевые особенности", "missing": false, "source": "Тетрадь + учебник § 1.1–1.2 (с. 10–18)", "skeleton": ["Понятие организации и 3 обязательных признака трудового формирования", "Понятие предприятия, его единство и признаки юридического лица", "Самостоятельность предприятия в 3 сферах (производство, коммерция, распределение)", "Отраслевая принадлежность и классификация предприятий", "Отраслевые особенности (структура себестоимости, доля малого бизнеса)"], "sections": [{"heading": "Понятие организации и предприятия", "blocks": [{"type": "p", "text": "**Организация** (от фр. *organisation*) — {{группа людей, деятельность которых сознательно координируется для достижения общей цели или целей}}. Каждая организация имеет свою миссию и стремится к целям выживания, роста и доходности."}, {"type": "p", "text": "**Три обязательных условия (признака) организации:**"}, {"type": "ul", "items": ["{{наличие не менее двух людей, которые считают себя членами этой группы}};", "{{наличие по крайней мере одной общественно полезной цели}};", "{{члены группы намеренно работают вместе для достижения намеченных целей}}."]}, {"type": "p", "text": "**Предприятие** — {{самостоятельный хозяйствующий субъект, созданный для производства продукции, выполнения работ и оказания услуг с целью удовлетворения общественных потребностей и получения прибыли}}. Это основное звено экономики."}, {"type": "p", "text": "Предприятие представляет собой {{производственно-технологическое, организационное и экономическое единство}}. Оно является юридическим лицом: имеет собственное название, фирменный знак, обособленное имущество, самостоятельный баланс, расчётный счёт в банке и несёт имущественную ответственность."}]}, {"heading": "Самостоятельность предприятия", "blocks": [{"type": "p", "text": "В силу своей экономической обособленности предприятия самостоятельны в трёх сферах:"}, {"type": "ul", "items": ["**В производственной деятельности:** {{решают, каких товаров и услуг, сколько и как производить}};", "**В коммерческой деятельности:** {{определяют, что и сколько продавать, покупать и распределять}};", "**В распределении произведённого продукта:** {{сколько направить на собственные нужды, а сколько — на обмен и накопление}}."]}]}, {"heading": "Отраслевые особенности и классификация", "blocks": [{"type": "p", "text": "Каждая отрасль задаёт свою специфику функционирования предприятий (состав ОПФ, структуру себестоимости, длительность производственного цикла и оборачиваемости). По **отраслевой принадлежности** выделяют предприятия:"}, {"type": "ul", "items": ["**Промышленности** (тяжёлая и лёгкая; добывающие, перерабатывающие и обрабатывающие);", "**Сельского хозяйства** (животноводство, растениеводство, рыболовство, лесоводство);", "**Транспорта** (автомобильный, железнодорожный, воздушный, водный, трубопроводный);", "**Торговли** (оптовые базы, розничные магазины);", "**Общественного питания** (кафе, рестораны, столовые, буфеты) и др."]}, {"type": "p", "text": "Отраслевая специфика ярко проявляется в **структуре себестоимости** (отрасли бывают {{материалоёмкие, трудоёмкие, энергоёмкие и фондоёмкие}}) и в **масштабах бизнеса**: например, в России более 40% малых предприятий сосредоточено в торговле и ремонте, тогда как в промышленности их доля заметно ниже."}]}]}, {"id": 4, "title": "Нормативно-правовое регулирование деятельности организации. Организационно-правовые формы предприятий (организаций)", "missing": false, "source": "Тетрадь + файл Answers.docx + учебник § 2.3 (с. 31–40)", "skeleton": ["Система правового регулирования: 5 главных кодексов/законов (ГК, НК, ТК, КоАП, Закон о банкротстве)", "Факторы выбора ОПФ и частное предпринимательство (ИП)", "Коммерческие ОПФ: хозяйственные товарищества (ПТ, КТ) и общества (ООО, ОДО, ОАО, ЗАО)", "Производственные кооперативы и унитарные предприятия (хоз. ведение и казённые)", "Некоммерческие организации (потребительские кооперативы, фонды, учреждения, общественные организации)"], "sections": [{"heading": "Нормативно-правовое регулирование деятельности предприятия", "blocks": [{"type": "p", "text": "**Система правового регулирования** — это {{совокупность законов и подзаконных актов по вопросам создания, функционирования и ликвидации хозяйствующих субъектов (юридических лиц) и правовых основ их деятельности}}."}, {"type": "ul", "items": ["**Гражданский кодекс (ГК РФ)** — {{определяет права и обязанности субъектов в имущественных отношениях, регулирует собственность, сделки, договоры, порядок образования, реорганизации и ликвидации юрлиц}}.", "**Налоговый кодекс (НК РФ)** — {{правовая структура, в которой описаны основные налоги и налоговые системы}}.", "**Трудовой кодекс (ТК РФ)** — {{определяет права и обязанности работников и работодателей, регулирует оплату труда, гарантии, отпуска}}.", "**Административный кодекс (КоАП РФ)** — {{регулирует взаимоотношения хозяйствующих субъектов с органами государственной власти и местного управления}}.", "**Закон о банкротстве (несостоятельности)** — {{регулирует вопросы несостоятельности хозяйствующих субъектов}}."]}]}, {"heading": "Факторы выбора ОПФ и частное предпринимательство", "blocks": [{"type": "p", "text": "**Факторы выбора ОПФ:** {{объём прав и обязательств, порядок формирования начального капитала, процедура принятия решений, число собственников, степень имущественной ответственности при банкротстве, порядок распределения доходов}}."}, {"type": "p", "text": "**Частное (индивидуальное) предпринимательство (ИП)** — ведётся гражданином без образования юрлица; главная особенность — {{предприниматель отвечает по обязательствам всем принадлежащим ему имуществом}}."}]}, {"heading": "Коммерческие организации (цель — получение прибыли)", "blocks": [{"type": "ul", "items": ["**Полное товарищество (ПТ):** {{складочный капитал разделён на доли; все полные товарищи несут полную солидарную ответственность по обязательствам всем своим личным имуществом}}.", "**Товарищество на вере (коммандитное, КТ):** {{наряду с полными товарищами есть участники-вкладчики (коммандитисты), которые не участвуют в управлении и несут риск убытков только в пределах своих вкладов}}.", "**Общество с ограниченной ответственностью (ООО):** {{уставный капитал разделён на доли учредителей; участники не отвечают по обязательствам общества и несут риск убытков в пределах стоимости своих вкладов}}. Учредительные документы — устав и учредительный договор.", "**Общество с дополнительной ответственностью (ОДО):** {{участники солидарно несут субсидиарную (дополнительную) ответственность своим имуществом в одинаковом для всех кратном размере к стоимости их вкладов}}.", "**Открытое акционерное общество (ОАО):** {{уставный капитал разделён на акции, владельцы которых могут отчуждать их без согласия других акционеров}}; риск убытков — в пределах стоимости акций.", "**Закрытое акционерное общество (ЗАО):** {{акции распределяются только среди учредителей или заранее определённого круга лиц; акционеры имеют преимущественное право выкупа продаваемых акций}}.", "**Производственный кооператив (артель):** {{добровольное объединение граждан на основе членства для совместной деятельности, личного трудового участия и паевых взносов}}. Особенности: каждый член имеет {{один голос}} независимо от пая, доходы распределяются по трудовому вкладу.", "**Унитарное предприятие (УП):** {{коммерческая организация, не наделённая правом собственности на закреплённое имущество (имущество неделимо)}}. Бывает двух видов: **на праве хозяйственного ведения** (создаётся госорганом или муниципалитетом) и **казённое предприятие на праве оперативного управления** (создаётся на базе федеральной собственности по решению Правительства РФ)."]}]}, {"heading": "Некоммерческие организации (НКО)", "blocks": [{"type": "p", "text": "**Некоммерческая организация** — {{организация, не имеющая целью получение прибыли и не распределяющая полученную прибыль между участниками}}."}, {"type": "ul", "items": ["**Потребительский кооператив** — объединение граждан и юрлиц на основе паевых взносов для удовлетворения материальных и иных потребностей участников.", "Также к НКО относятся **фонды** (не имеющие членства организации), **учреждения**, **общественные и религиозные организации**, **объединения юридических лиц (ассоциации, союзы)**."]}]}]}, {"id": 5, "title": "Экономика производителя. Сущность и значение предпринимательской деятельности. Субъекты предпринимательства", "missing": false, "source": "Файлы Vydelenny_Tekst + МСП + учебник § 2.1 (с. 27–29)", "skeleton": ["Определения бизнеса и предпринимательства (по ст. 2 ГК РФ и с учётом новаторства)", "Три отличительные черты предпринимательства (свобода, риск, новаторство) и его значение", "Субъекты и две формы ведения предпринимательской деятельности", "Права и обязанности предпринимателей", "Причины краха малых предприятий и господдержка МСП (ФЗ № 209-ФЗ)"], "sections": [{"heading": "Сущность бизнеса и предпринимательства", "blocks": [{"type": "p", "text": "**Бизнес** — это {{деятельность человека, направленная на получение дохода с помощью использования своих знаний, опыта и капитала}} (в отличие от предпринимательства, бизнес может быть рутинным и повторяющимся)."}, {"type": "p", "text": "**Предпринимательство (по ст. 2 ГК РФ)** — это {{самостоятельная, осуществляемая на свой риск деятельность, направленная на систематическое получение прибыли от пользования имуществом, продажи товаров, выполнения работ или оказания услуг, зарегистрированная в установленном законом порядке}}."}, {"type": "p", "text": "Также предпринимательство определяют как {{умение правильно соединить факторы производства (труд, землю, капитал) и организовать производство, принимая на себя все риски и ответственность ради прибыли}}."}, {"type": "p", "text": "**Три отличительные черты предпринимательства:** {{1) экономическая свобода деятельности; 2) наличие риска; 3) творческий, новаторский (инновационный) характер}}."}, {"type": "p", "text": "**Значение для экономики:** обеспечивает технико-технологические прорывы, модернизацию отраслей, развитие конкуренции, создание рабочих мест и рост ВВП."}]}, {"heading": "Субъекты и формы предпринимательства", "blocks": [{"type": "p", "text": "**Субъектами предпринимательства могут быть:**"}, {"type": "ul", "items": ["{{граждане РФ и других государств}}, не ограниченные законом в правах;", "{{иностранные граждане и лица без гражданства}} в пределах полномочий по закону;", "{{объединения граждан (партнёры)}}."]}, {"type": "p", "text": "Статус приобретается только через {{государственную регистрацию}}. Деятельность ведётся в **двух формах**: 1) {{самим собственником средств производства на свой страх и риск}} (ИП); 2) {{руководителем предприятия от имени собственника по контракту (договору)}}."}]}, {"heading": "Права и обязанности предпринимателей", "blocks": [{"type": "p", "text": "**Основные права:** {{создавать любые виды бизнеса; приобретать имущество и права; выбирать поставщиков и потребителей; выполнять госзаказы; нанимать и увольнять работников по ТК; устанавливать цены и тарифы; открывать счета и вести кредитно-расчётные операции; свободно распоряжаться доходом после уплаты налогов}}."}, {"type": "p", "text": "**Основные обязанности:** {{оплачивать труд не ниже МРОТ; не препятствовать профсоюзам и колдоговорам; вносить платежи по соцстрахованию; обеспечивать законные условия труда; обеспечивать экономическую безопасность; платить налоги и обязательные платежи}}."}]}, {"heading": "Экономика малого производителя: риски и господдержка", "blocks": [{"type": "p", "text": "**Главные причины краха малого предприятия:** отсутствие опыта и плана, нехватка стартовых средств, слабые продажи и маркетинг, высокие издержки, кассовые разрывы, вывод денег из оборота, плохая бухгалтерия, высокая дебиторская задолженность, затоваренность склада, чрезмерные вложения в основные средства вместо аренды, неквалифицированный персонал."}, {"type": "p", "text": "**Господдержка МСП (ФЗ № 209-ФЗ):** строится на принципах разграничения полномочий властей, участия бизнеса в разработке политики и равного доступа к поддержке. Включает {{прямую финансовую поддержку (субсидии, льготные кредиты), косвенную (спецрежимы налогообложения, ускоренная амортизация), спецмеханизмы (лизинг, микрофинансирование, венчур, гарантии)}} и инфраструктуру (фонды, технопарки, бизнес-инкубаторы, сервисные центры)."}]}]}, {"id": 6, "title": "Виды предпринимательской деятельности. Информационный бизнес и его технологии", "missing": false, "source": "Файл otvety_vidy_predprinimatelstva.docx + учебник § 2.2 (с. 29–31)", "skeleton": ["Семь основных видов предпринимательства", "Производственный, коммерческий (торговый) и финансовый бизнес", "Посреднический бизнес (брокеры, дилеры, агенты) и консалтинг (3 метода)", "Информационный бизнес и его технологии (ИТ)", "Инновационный бизнес: сущность, проблемы и перспективы"], "sections": [{"heading": "Семь основных видов предпринимательства", "blocks": [{"type": "p", "text": "Выделяют **7 основных видов бизнеса**: {{производственное, торговое (коммерческое), финансовое, посредническое, консалтинговое, информационное и инновационное}}. На практике они тесно переплетаются и дополняют друг друга."}, {"type": "ul", "items": ["**1. Производственное:** самый сложный и общественно необходимый вид; основу составляет {{материальное, духовное и информационное производство товаров и услуг}} (инновационный бизнес, научно-техническое предпринимательство, выпуск товаров/услуг, их производственное потребление).", "**2. Коммерческое (торговое):** {{купля-продажа, товарообменные и товарно-денежные операции}} (торговая, торгово-закупочная, торгово-посредническая деятельность через магазины, рынки, ярмарки, биржи). Не требует крупных стартовых вложений; цена продажи должна превышать цену закупки.", "**3. Финансовое:** {{операции по продаже и обмену специфического товара — денег, валюты и ценных бумаг}}. Включает банковский, страховой, аудиторский и лизинговый бизнес (банки зарабатывают на разнице кредитных и депозитных процентов).", "**4. Посредническое:** участники сами не производят и не торгуют, а {{способствуют заключению сделок между продавцом и покупателем за вознаграждение}} (брокеры, дилеры, торговые агенты).", "**5. Консалтинговое:** помощь в выявлении и решении проблем управления (ИТ, юриспруденция, налоги, оценка, финансы, маркетинг, HR, бизнес-планирование). Три метода консультирования: {{экспертное (консультант сам делает всё), процессное (совместная работа с клиентом) и обучающее (лекции, семинары для подготовки решений силами клиента)}}.", "**6. Инновационное:** {{новаторство и коммерциализация научных исследований (в т. ч. через венчурный бизнес)}}. Снижает издержки, внедряет ресурсосберегающие технологии. Главные проблемы — высокий риск и нехватка собственных средств; решение — венчурное инвестирование и господдержка."]}]}, {"heading": "Информационный бизнес и его технологии", "blocks": [{"type": "p", "text": "**Информационный бизнес** — это {{крупный многоотраслевой комплекс со сложившейся инфраструктурой}}, который охватывает:"}, {"type": "ul", "items": ["{{предоставление содержательной информации}};", "{{вспомогательные услуги (включая программирование и системы искусственного интеллекта)}};", "{{средства и каналы связи}}."]}, {"type": "p", "text": "Его ключевой основой выступают **информационные технологии (ИТ)** — {{использование вычислительной техники, компьютеров, оптической аппаратуры, печатного оборудования и систем связи для создания, сбора, передачи, хранения и обработки информации во всех сферах общественной жизни}}."}]}]}, {"id": 7, "title": "Производственная структура организации (предприятия) и её элементы. Типы производства и их характеристика", "missing": false, "source": "Строго по тетради (Часть 1) + дополнения из учебника § 3.1–3.2", "skeleton": ["Определение производственной структуры и её 3 элемента (цех, участок, рабочее место)", "Деление цехов (основные и вспомогательные) и принципы организации участков", "Понятие типа производства и 3 типа: единичное, серийное, массовое", "Сравнение типов по ассортименту, оборудованию, квалификации, трудоёмкости и себестоимости", "Эффективность производства и 4 формы организации (концентрация, специализация, кооперирование, комбинирование)"], "sections": [{"heading": "I. Производственная структура и её элементы", "blocks": [{"type": "p", "text": "**Производственная структура предприятия** — это {{состав его производственных подразделений (цехов, участков, служб, складов) и их взаимосвязь в процессе производства}}. Характеризуется разделением труда (специализацией) между подразделениями, связями и кооперацией."}, {"type": "p", "text": "**Три основных элемента производственной структуры:**"}, {"type": "ul", "items": ["**Цех** — основная структурная единица. Все цеха делятся на: а) **основные** ({{заготовительные, обрабатывающие, сборочные}}); б) **вспомогательные** ({{инструментальные, ремонтные, энергетические}}).", "**Участок** — входит в состав цехов и организуется по принципу {{предметной или технологической специализации}} (токарный, фрезерный и т. д.).", "**Рабочее место** — {{первичное, неделимое в организационном отношении звено производственного процесса}}, обслуживаемое одним рабочим (или группой) и оснащённое оборудованием и оргтехоснасткой."]}, {"type": "p", "text": "**Факторы, влияющие на структуру:** отраслевая принадлежность, характер продукции и методы её изготовления, объём выпуска и трудоёмкость, уровень специализации и кооперирования."}]}, {"heading": "II. Типы производства и их характеристика", "blocks": [{"type": "p", "text": "**Тип производства** — {{комплексная характеристика технических, организационных и экономических особенностей производства}}. Различают **3 типа**:"}, {"type": "ul", "items": ["**1. Единичное производство:** {{широкий ассортимент уникальной, неповторяемой продукции и малый объём выпуска}}. Рабочие не имеют глубокой специализации, обладают **высокой квалификацией** (универсалы), применяется универсальное оборудование. Характерны **высокая трудоёмкость и себестоимость**, длительный цикл, много ручной работы (ателье, мастерские, судостроение, космические аппараты).", "**2. Серийное производство:** {{изготовление определённых партий товаров (серий), повторяющихся через промежутки времени}}. Делится на {{мелкосерийное, среднесерийное и крупносерийное}}. Рабочие специализированы (**средняя квалификация**), используется универсальное и специальное оборудование. Трудоёмкость и себестоимость ниже, чем в единичном (бытовая техника, мебель, станки).", "**3. Массовое производство:** {{большой объём выпуска однородной продукции в течение длительного времени}}. Высшая форма специализации, высокий уровень стандартизации, **автоматизация и механизация** процессов, специальное оборудование. Достаточно **низкой квалификации** работников. **Самая низкая трудоёмкость и себестоимость** (продукты питания, автомобили)."]}]}, {"heading": "III. Эффективность производства", "blocks": [{"type": "p", "text": "**Эффективность производства** заключается в том, чтобы {{получить больше продукции и лучшего качества, чем на это затрачено сил и ресурсов}}."}, {"type": "p", "text": "Важное условие эффективности — совершенствование **четырёх форм организации производства**: {{концентрации, специализации, кооперирования и комбинирования}}, которые постоянно развиваются под влиянием НТП."}]}]}, {"id": 8, "title": "Экономика предприятия: понятие, цели, механизм функционирования. Понятие и классификация организаций. Жизненный цикл предприятия", "missing": false, "source": "Тетрадь (Часть 1) + учебник § 1.2–1.4 (с. 14–26)", "skeleton": ["Понятие, цели и 3 группы внутренних факторов механизма функционирования", "Источники прибыли, предельные издержки и 3 принципа снижения риска", "Классификация предприятий по 6 признакам (из тетради) + критерии МСП (ФЗ № 209-ФЗ)", "Жизненный цикл предприятия: стадии от создания до ликвидации", "Альтернативы ликвидации: реорганизация, реструктуризация, санация и банкротство"], "sections": [{"heading": "I. Механизм функционирования предприятия в рынке", "blocks": [{"type": "p", "text": "**Главная цель предприятия в рынке** — не только выпуск нужной обществу продукции (услуг), но и {{получение прибыли (превышение доходов над расходами)}}."}, {"type": "p", "text": "**Три группы внутренних факторов развития производства:**"}, {"type": "ul", "items": ["{{1. Факторы ресурсного обеспечения}} (здания, оборудование, земля, сырьё, рабочая сила, информация — более 90% имущества предприятия);", "{{2. Факторы экономического и технического развития}} (НТП, организация труда, квалификация, инновации и инвестиции);", "{{3. Факторы коммерческой эффективности}} (маркетинг, снабжение, ритмичность, снижение издержек, обеспечение прибыли)."]}, {"type": "p", "text": "**Три источника получения прибыли:** {{1) монопольное положение; 2) производственная и коммерческая деятельность; 3) инновационная деятельность}}. Для выбора оптимального масштаба учитывают средние и **предельные издержки** (момент, когда с ростом выпуска себестоимость единицы начинает расти)."}, {"type": "p", "text": "**Риск** — вероятность убытков при неосуществлении или ошибках управленческих решений. **Три принципа снижения риска:** {{1) не рисковать больше, чем позволяет собственный капитал; 2) не забывать о последствиях риска; 3) не рисковать многим ради малого}}."}]}, {"heading": "II. Классификация предприятий (по тетради)", "blocks": [{"type": "ul", "items": ["**1. По цели деятельности:** {{коммерческие (прибыль) и некоммерческие (социально значимые потребности)}}.", "**2. По сферам деятельности:** {{материального производства и непроизводственной сферы}}.", "**3. По отраслевой принадлежности:** {{промышленность, сельское хозяйство, транспорт, торговля, общепит и др.}}", "**4. По виду и характеру деятельности:** {{добывающие, перерабатывающие, обслуживающие}}.", "**5. По форме собственности:** {{частные (ИП, ООО, ПАО), государственные, смешанные}}.", "**6. По размерам (численности):** {{крупные (свыше 250 чел.), средние (101–250 чел.), малые (до 100 чел., в т. ч. микро — до 15 чел.)}}."]}]}, {"heading": "III. Жизненный цикл предприятия (учебник с. 23–26)", "blocks": [{"type": "p", "text": "Предприятие проходит последовательность стадий: {{создание → рост и расширение → зрелость → спад → реорганизация (реструктуризация) или банкротство → санация или ликвидация}}."}, {"type": "ul", "items": ["**Создание и становление:** начинается с госрегистрации; определяются сфера, цели, стратегия, структура, набираются кадры, закупается оборудование.", "**Рост и расширение:** позиционирование продукции, поиск партнёров, завоевание доли рынка, выход на рентабельность.", "**Зрелость (оптимальное функционирование):** отработанная технология, прогрессивное управление, активный маркетинг. При гибкости и адаптации может длиться долгие годы.", "**Спад и реорганизация:** слияния, присоединения, разделения, выделения или преобразования ради оживления бизнеса. **Реструктуризация** — особая форма реорганизации: комплекс мер по улучшению управления, снижению издержек и восстановлению платёжеспособности.", "**Санация (оздоровление):** {{комплекс организационных и финансовых мер по предотвращению банкротства и ликвидации}} (передача управления по суду госоргану или совету кредиторов, мировая сделка, реструктуризация долгов, выпуск акций).", "**Банкротство:** {{неспособность удовлетворить требования кредиторов и обязательные платежи в течение 3 месяцев со дня наступления срока}}.", "**Ликвидация:** прекращение деятельности по решению собственника или суда через ликвидационную комиссию. Очерёдность погашения: {{1) наёмный персонал; 2) государство и внебюджетные фонды; 3) кредиторы; 4) остаток — собственникам}}."]}]}]}, {"id": 9, "title": "Организация производства. Производственный и технологический процесс: содержание и принципы организации. Производственный цикл", "missing": false, "source": "Тетрадь + файл «коспект экономика 3 пара.docx» + учебник § 3.3–3.5", "skeleton": ["Производственный процесс и 3 его вида (основные, вспомогательные, обслуживающие)", "Технологическая операция (процесс) и 4 её вида (ручные, механизированные, автоматизированные, автоматические)", "Семь принципов организации производственного процесса", "Производственный цикл: определение, 2 стадии (рабочий период и перерывы) и формула", "Три вида движения деталей (последовательный, параллельный, параллельно-последовательный)"], "sections": [{"heading": "I. Производственный и технологический процесс", "blocks": [{"type": "p", "text": "**Производственный процесс** — {{совокупность действий персонала предприятия по превращению сырья и материалов в готовую продукцию}}."}, {"type": "p", "text": "**Виды производственных процессов:**"}, {"type": "ul", "items": ["**Основные:** {{непосредственное изготовление готовой продукции}} (этапы: заготовительный, обрабатывающий, сборочный).", "**Вспомогательные:** {{обеспечение нормального протекания основных процессов}} (ремонтное и инструментальное хозяйство, энергоснабжение).", "**Обслуживающие:** {{обслуживание основного и вспомогательного производства}} (транспорт, склады, технический контроль качества)."]}, {"type": "p", "text": "**Технологическая операция (процесс)** — {{часть производственного процесса, выполняемая на одном рабочем месте}}."}, {"type": "p", "text": "**Виды технологических операций:**"}, {"type": "ul", "items": ["**Ручные:** выполняются непосредственно работником вручную с простым инструментом (ручная окраска, сборка).", "**Механизированные (машинно-ручные):** выполняются с помощью машин и механизмов при непосредственном участии рабочего (обработка на станке).", "**Автоматизированные (машинные):** выполняются машинами автоматически под наблюдением работника.", "**Автоматические:** выполняются без участия человека по заранее заданной программе (робототехника, автоматические линии)."]}]}, {"heading": "II. Семь принципов организации производственного процесса", "blocks": [{"type": "ul", "items": ["**1. Специализация:** {{разделение труда между подразделениями/рабочими местами и их кооперирование}}.", "**2. Пропорциональность:** {{относительно равная производительность взаимосвязанных подразделений в единицу времени}}.", "**3. Параллельность:** {{одновременное выполнение отдельных операций и частей процесса}}.", "**4. Прямоточность:** {{обеспечение кратчайшего пути движения предмета труда от запуска сырья до готовой продукции}}.", "**5. Ритмичность:** {{повторение выпуска заданного количества продукции через равные промежутки времени}}.", "**6. Непрерывность:** {{сокращение простоев и ликвидация перерывов в процессе производства}}.", "**7. Автоматичность (техническая оснащённость):** {{постоянная модернизация, механизация, автоматизация и освобождение человека от ручного труда}}."]}]}, {"heading": "III. Производственный цикл и виды движения деталей", "blocks": [{"type": "p", "text": "**Производственный цикл** — {{календарный период с момента запуска сырья и материалов в производство до выхода готовой продукции, приёмки ОТК и сдачи на склад}} (измеряется в днях и часах)."}, {"type": "formula", "text": "Тц = То + Тв + Тп", "desc": "То — время основных операций; Тв — время вспомогательных операций; Тп — время перерывов."}, {"type": "p", "text": "**Структура производственного цикла (2 части):**"}, {"type": "ul", "items": ["**1. Рабочий период (время прохождения процесса):** а) {{подготовительно-заключительное время}}; б) {{время самой технологической операции}}; в) {{время естественных процессов}} (сушка, остывание, ферментация); г) {{время техобслуживания, контроля, наладки}}; д) {{транспортировка}}.", "**2. Время перерывов:** {{межоперационные перерывы}} (ожидание, комплектование, оргтехпричины) и {{междусменные перерывы по режиму работы}} (обед, межсменные, выходные, праздники)."]}, {"type": "p", "text": "**Три вида сочетания операций (по учебнику):** **последовательный** (Тц(посл) = n · Σti), **параллельный** (самый короткий, но возможны простои: Тц(пар) = Σti + (n − p) · tmax) и **параллельно-последовательный** (Тц(п-п) = Тц(посл) − Στi)."}]}]}, {"id": 10, "title": "Основной капитал и его роль в деятельности организации. Классификация основного капитала и источники его формирования", "missing": false, "source": "Тетрадь (Части 1–2) + учебник гл. 5 (с. 112–121)", "skeleton": ["Определения основного капитала и ОПФ", "Классификация ОПФ (11 групп из тетради + производственные/непроизводственные, активные/пассивные)", "Оценка ОПФ (первоначальная, восстановительная, остаточная) и источники поступления", "Физический и моральный износ (2 формы), амортизация и способы её начисления", "Воспроизводство ОПФ (4 стадии, 4 вида восстановления) и показатели использования (ФО, ФЕ, ФВ)"], "sections": [{"heading": "I. Понятие и классификация ОПФ", "blocks": [{"type": "p", "text": "**Основной капитал** — {{денежная оценка основных производственных фондов организации (ОПФ)}}."}, {"type": "p", "text": "**Основные производственные фонды (ОПФ)** — {{совокупность средств труда, функционирующих в неизменной натуральной форме в течение длительного времени (свыше года) и переносящих свою стоимость на готовый продукт частями, по мере износа}}."}, {"type": "p", "text": "**Единая классификация ОПФ (11 групп по тетради):** {{1) земельные участки и объекты природопользования; 2) здания; 3) сооружения; 4) передаточные устройства (ЛЭП); 5) машины и оборудование (силовые, рабочие, измерительные и регулирующие приборы, вычислительная техника, прочие); 6) транспортные средства; 7) производственный и хозяйственный инвентарь; 8) рабочий скот; 9) продуктивный скот; 10) многолетние насаждения; 11) другие виды основных фондов}}."}, {"type": "p", "text": "По назначению делятся на **производственные** и **непроизводственные** (ЖКХ, медпункты). По участию в процессе — на **активную часть** ({{машины и оборудование, непосредственно влияющие на выпуск}}) и **пассивную часть** ({{здания, сооружения, транспорт — создают условия}})."}]}, {"heading": "II. Оценка, износ и амортизация ОПФ", "blocks": [{"type": "p", "text": "**Виды денежной оценки ОПФ:** {{первоначальная}} (фактические затраты на покупку, доставку, монтаж без НДС), {{восстановительная}} (стоимость воспроизводства в современных ценах после переоценки) и {{остаточная}} (первоначальная минус начисленная амортизация)."}, {"type": "p", "text": "**Источники формирования (поступления) ОПФ:** капитальные вложения (покупка, строительство), вклад учредителей в уставный капитал, безвозмездное поступление (дарение), аренда/лизинг."}, {"type": "p", "text": "**Два вида износа:**"}, {"type": "ul", "items": ["**1. Физический износ** — {{постепенная утрата ОПФ своей потребительской стоимости в процессе функционирования и бездействия}}. Частично восстанавливается ремонтом и реконструкцией.", "**2. Моральный износ** — {{обесценивание ОПФ ещё до окончания срока физической службы}} (1-я форма: удешевление производства аналогичных машин; 2-я форма: появление более совершенных и производительных машин)."]}, {"type": "p", "text": "**Амортизация** — {{возмещение основных фондов путём включения части их стоимости в себестоимость продукции}} для накопления средств на их воспроизводство. Земельные участки не амортизируются. **4 способа начисления:** {{линейный, уменьшаемого остатка, по сумме чисел лет, пропорционально объёму продукции}}."}, {"type": "formula", "text": "НА = (1 / Т) × 100%   |   А = (Фп × НА) / 100", "desc": "Линейная норма амортизации и годовая сумма амортизационных отчислений (Фп — первоначальная стоимость, Т — срок службы, лет)."}]}, {"heading": "III. Воспроизводство и показатели использования ОПФ", "blocks": [{"type": "p", "text": "**Четыре стадии воспроизводства ОПФ:** {{1) приобретение и формирование; 2) потребление (использование); 3) амортизация (износ); 4) восстановление и возмещение}}."}, {"type": "p", "text": "**Четыре вида восстановления:** {{1) ремонт (текущий, средний, капитальный — за счёт амортизации); 2) модернизация (оснащение новыми приборами, автоматизация, повышение качества и снижение затрат); 3) реконструкция (переустройство цехов и техперевооружение оборудования); 4) новое строительство}}."}, {"type": "formula", "text": "ФО = В / Ф   |   ФЕ = Ф / В   |   ФВ = Ф / N", "desc": "ФО — фондоотдача (выручка В / среднегодовая стоимость ОПФ Ф); ФЕ — фондоёмкость; ФВ — фондовооружённость труда (N — численность работников)."}, {"type": "formula", "text": "Ф = Ф1 + (Фв × К)/12 − (Фвыб × (12 − К))/12", "desc": "Среднегодовая стоимость ОПФ (Ф1 — на начало года, Фв — введённые, Фвыб — выбывшие, К — полных месяцев работы). Также рассчитывают Кизн = Зи/Фп, Кобн = Фввед/Фкг, Квыб = Фвыб/Фнач."}]}]}, {"id": 11, "title": "Производственная мощность. Производственная программа предприятия", "missing": false, "source": "Строго по тетради (Части 4 и 6)", "skeleton": ["Определение производственной программы и условия её составления", "Два раздела производственной программы: натуральный и стоимостной (показатели)", "Определение производственной мощности предприятия", "Семь факторов, определяющих величину производственной мощности", "Четыре вида мощности (проектная, входная, выходная, среднегодовая) и показатели её использования"], "sections": [{"heading": "I. Производственная программа предприятия", "blocks": [{"type": "p", "text": "**Производственная программа** — это {{план производства по выпуску продукции определённого объёма и ассортимента соответствующего качества}}. Это важнейший раздел бизнес-плана и база для всех планов производства и реализации. Составляется на основе маркетингового анализа рынка с учётом спроса, ресурсов, мощностей, заказов и договоров."}, {"type": "p", "text": "**Включает 2 раздела:**"}, {"type": "ul", "items": ["**1. План производства в натуральном выражении:** задания в единицах отрасли (тонны, кг, метры, штуки, литры). Обязательно фиксируются показатели качества и стандарты, снятие устаревшей продукции и модернизация. Позволяет определить общий объём, темпы роста и структуру производства.", "**2. План производства в стоимостном выражении:** рассчитываются себестоимость, отпускная цена, производительность, рентабельность. Ключевые показатели раздела: {{объём валовой продукции, объём чистой продукции, объём реализованной продукции, производственная мощность предприятия}}."]}]}, {"heading": "II. Производственная мощность предприятия", "blocks": [{"type": "p", "text": "**Производственная мощность предприятия** — это {{максимально возможный выпуск продукции (выполнение работ) за единицу времени в натуральном выражении в установленной плановой номенклатуре при полном использовании оборудования, передовой технологии, современной организации труда и высоком качестве продукции}}."}, {"type": "p", "text": "**Семь факторов величины мощности:** {{1) состав и количество установленных машин/оборудования; 2) технико-экономические нормы использования оборудования; 3) прогрессивность техники и технологии; 4) фонд времени работы оборудования; 5) уровень организации производства и труда; 6) производственная площадь предприятия; 7) ассортимент и трудоёмкость продукции}}."}, {"type": "p", "text": "**Четыре вида производственной мощности:**"}, {"type": "ul", "items": ["**1. Проектная:** {{устанавливается проектом строительства и реконструкции предприятия}}.", "**2. Входная (входящая):** {{мощность на начало года (планового периода)}}.", "**3. Выходная (выходящая):** {{мощность на конец года = входная + вводимая − выбывающая за период}}.", "**4. Среднегодовая:** {{служит основой для расчёта производственной программы}}."]}, {"type": "p", "text": "**Показатели использования мощности:** {{коэффициент использования производственной мощности, коэффициенты экстенсивного и интенсивного использования оборудования, календарное, режимное и плановое время работы оборудования, режим сменности}}. Улучшение использования мощностей снижает себестоимость и повышает рентабельность."}]}]}, {"id": 12, "title": "Оборотный капитал предприятия. Кругооборот оборотных средств", "missing": false, "source": "Учебник гл. 6 (с. 136–152)", "skeleton": ["Определение оборотного капитала: оборотные производственные фонды + фонды обращения", "Три вида запасов (производственные, незавершённое производство, готовая продукция) и 5 источников формирования", "Кругооборот оборотных средств: 3 стадии и схема Д – Т – П – Г – Д'", "Материальные ресурсы (сырьё, материалы, полуфабрикаты), МЕ и МО, методы нормирования", "Показатели эффективности (Коб, длительность оборота, Кз), высвобождение и 3 направления ускорения"], "sections": [{"heading": "I. Состав, структура и источники оборотного капитала", "blocks": [{"type": "p", "text": "**Оборотный капитал (оборотные средства)** — {{часть имущества предприятия с циклом оборота менее года; денежные средства, авансированные в оборотные производственные фонды и фонды обращения}}. Полностью потребляются и переносят свою стоимость на продукцию за **один операционный цикл**."}, {"type": "ul", "items": ["**Оборотные производственные фонды** обеспечивают непрерывность производства: {{производственные запасы (сырьё, материалы, топливо), незавершённое производство, расходы будущих периодов}}.", "**Фонды обращения** обеспечивают реализацию и получение денег: {{запасы готовой продукции на складе, дебиторская задолженность, денежные средства (касса, банковские счета)}}."]}, {"type": "p", "text": "**Структура оборотных средств** — соотношение между их элементами. **Пять групп источников формирования:** {{1) собственные источники (уставный, добавочный, резервный капитал, нераспределённая прибыль); 2) устойчивые пассивы (приравненные к собственным); 3) заёмные средства (краткосрочные кредиты банков); 4) товарный кредит; 5) привлечённые средства (кредиторская задолженность)}}."}]}, {"heading": "II. Кругооборот оборотных средств", "blocks": [{"type": "p", "text": "В процессе работы оборотные средства непрерывно совершают кругооборот из **3 стадий** (и одновременно присутствуют на всех трёх, что гарантирует бесперебойность):"}, {"type": "formula", "text": "Д — Т — П — Г — Д'", "desc": "Д — авансированные деньги; Т — товарные запасы; П — производство; Г — готовая продукция; Д' — выручка от продажи (включая прибыль)."}, {"type": "ul", "items": ["**1-я стадия (Д — Т):** денежная форма переходит в товарную (закупка предметов труда, переход из обращения в производство).", "**2-я стадия (Т — П — Г):** производственные запасы переходят в незавершённое производство, полуфабрикаты и готовую продукцию.", "**3-я стадия (Г — Д'):** реализация готовой продукции и возврат средств в денежную форму для нового цикла."]}, {"type": "p", "text": "**Материальные ресурсы** оценивают через **материалоёмкость** (МЕ = М / П) и **материалоотдачу** (МО = П / М). Потребность в оборотных средствах определяют **3 методами**: {{аналитическим, коэффициентным и методом прямого счёта}}."}]}, {"heading": "III. Показатели эффективности и пути ускорения оборачиваемости", "blocks": [{"type": "formula", "text": "Коб = Р / О   |   Д = Т / Коб   |   Кз = 1 / Коб", "desc": "Коб — коэффициент оборачиваемости (Р — выручка от реализации, О — средний остаток оборотных средств); Д — длительность одного оборота в днях (Т = 30, 90 или 360); Кз — коэффициент загрузки (сколько оборотных средств на 1 руб. выручки)."}, {"type": "p", "text": "При ускорении оборачиваемости происходит **высвобождение средств**: **абсолютное** (фактические остатки меньше норматива при сохранении/росте продаж) и **относительное** (темп роста продаж опережает темп роста остатков)."}, {"type": "p", "text": "**Три направления ускорения оборачиваемости:**"}, {"type": "ul", "items": ["**1. На стадии запасов:** {{прогрессивные нормы расхода, контроль складов, замена дорогих материалов более дешёвыми без потери качества}}.", "**2. На производственной стадии:** {{сокращение длительности цикла, брака и потерь, ритмичность, использование отходов}}.", "**3. В сфере обращения:** {{маркетинг, ускорение сбыта, сокращение дебиторской задолженности, совершенствование расчётов}}."]}]}]}, {"id": 13, "title": "Капитальные вложения и их эффективность. Сущность инвестиций и их значение для развития предприятия. Источники и структура капитальных вложений", "missing": false, "source": "Учебник § 7.3–7.5 (с. 163–173) + формулы из тетради (билет 29)", "skeleton": ["Сущность инвестиций (реальные и портфельные) и объекты инвестиционной деятельности", "Четыре формы капитальных вложений (новое строительство, расширение, реконструкция, техперевооружение)", "Шесть источников финансирования капвложений и коэффициент самофинансирования (Кс ≥ 60%)", "Этапы разработки и реализации инвестиционного проекта (от замысла и ТЭО до эксплуатации)", "Оценка эффективности: ЧДД, дисконтирование, ИД, ВНД, срок окупаемости и приведённые затраты"], "sections": [{"heading": "I. Сущность инвестиций и формы капитальных вложений", "blocks": [{"type": "p", "text": "**Инвестиции** — {{долгосрочные вложения капитала в объекты предпринимательской и иной деятельности в целях получения прибыли (дохода) и положительного социального эффекта}}. Делятся на **реальные** ({{обеспечение предприятия факторами производства — главные для предприятия}}) и **портфельные** ({{приобретение ценных бумаг — вспомогательные}})."}, {"type": "p", "text": "**Объекты инвестиций:** вновь создаваемые и модернизируемые ОПФ и оборотные средства, ценные бумаги, целевые вклады, научно-техническая продукция, имущественные и интеллектуальные права."}, {"type": "p", "text": "Инвестирование в основные фонды идёт в форме **капитальных вложений** четырьмя путями:"}, {"type": "ul", "items": ["**1. Новое строительство:** {{возведение новых предприятий/зданий на новых площадках по спецпроекту}}.", "**2. Расширение:** {{строительство дополнительных очередей или расширение цехов на действующей или примыкающей территории}}.", "**3. Реконструкция:** {{полное или частичное переустройство действующего предприятия с заменой устаревшего оборудования и механизацией}}.", "**4. Техническое перевооружение:** {{повышение техуровня отдельных участков без расширения площадей за счёт новой техники и автоматизации}}."]}]}, {"heading": "II. Источники и структура капитальных вложений", "blocks": [{"type": "p", "text": "**Шесть источников финансирования капвложений:**"}, {"type": "ul", "items": ["{{1. Собственные средства и резервы}} (чистая прибыль, амортизация, страховые возмещения — главные источники);", "{{2. Заёмные средства}} (банковские и бюджетные кредиты, облигационные займы);", "{{3. Привлечённые средства}} (продажа акций, паевые взносы);", "{{4. Средства, централизуемые объединениями предприятий}};", "{{5. Бюджетные ассигнования и внебюджетные фонды}};", "{{6. Иностранные инвестиции}}."]}, {"type": "formula", "text": "Кс = Сс / (Сс + Ба + Пс + Зс)", "desc": "Коэффициент самофинансирования (Сс — собственные, Ба — бюджетные, Пс — привлечённые, Зс — заёмные). Уровень считается высоким при Кс ≥ 60%."}]}, {"heading": "III. Инвестиционный проект и оценка эффективности", "blocks": [{"type": "p", "text": "**Этапы инвестпроекта:** {{1) формирование замысла (идеи); 2) исследование условий реализации; 3) технико-экономическое обоснование (ТЭО); 4) приобретение/аренда земли; 5) контрактная и рабочая документация; 6) строительно-монтажные и пусконаладочные работы; 7) эксплуатация и мониторинг}}."}, {"type": "p", "text": "Оценивают **3 вида эффективности:** {{коммерческую (для участников), бюджетную (для бюджетов) и экономическую}}. Расчёты ведут с учётом **дисконтирования** (приведения разновременных затрат и доходов к моменту сравнения через at = 1 / (1 + E)^t)."}, {"type": "formula", "text": "ЧДД = Σ (Рt − Зt) / (1 + Е)^t   |   ИД = (1 / К) × Σ (Рt − Зt) / (1 + Е)^t", "desc": "Проект эффективен, если ЧДД > 0 (чистый дисконтированный доход), ИД ≥ 1 (индекс доходности) и ВНД ≥ требуемой нормы доходности."}, {"type": "formula", "text": "Кок = С / Дср   |   Зприв = Ci + Ен · Ki   |   Ток. норм = 1 / Ен", "desc": "Кок — срок окупаемости (чистые инвестиции С / среднегодовой приток Дср); Зприв — приведённые затраты (критерий выбора варианта — их минимум)."}]}]}, {"id": 14, "title": "Аренда, лизинг и нематериальные активы. Франчайзинг: сущность, виды, преимущества и недостатки", "missing": false, "source": "Учебник гл. 8 (с. 178–190) + фото учебника по франчайзингу (с. 34)", "skeleton": ["Аренда: сущность, отличия от продажи в кредит, 5 видов арендной платы и выкуп", "Лизинг: 3 субъекта, виды (финансовый и оперативный, чистый/полный, прямой/косвенный) и отличия от аренды", "Нематериальные активы (НМА): 3 группы, оценка, амортизация и 4 формы управления", "Франчайзинг: сущность, составляющие системы, 5 типов и 2 вида (индивидуальный, региональный)", "Преимущества (4) и недостатки (5) франчайзинга для франчайзи"], "sections": [{"heading": "I. Аренда", "blocks": [{"type": "p", "text": "**Аренда** — {{передача собственником (арендодателем) имущества во временное владение и пользование (или только в пользование) арендатору за согласованную арендную плату}}. При аренде **нет перехода права собственности** (арендатор не может продать или подарить имущество)."}, {"type": "p", "text": "**Арендная плата** включает амортизацию и часть прибыли от использования имущества. **5 форм арендной платы:** {{1) твёрдая сумма платежей; 2) доля продукции или доходов; 3) оказание услуг арендодателю; 4) передача оговорённой вещи в собственность/аренду; 5) затраты на улучшение арендованного имущества}}. Предусматривается право последующего выкупа."}]}, {"heading": "II. Лизинг и его отличия от аренды", "blocks": [{"type": "p", "text": "**Лизинг** — {{вид инвестиционной деятельности по приобретению имущества и передаче его в долгосрочную аренду (свыше 1 года) за плату с правом последующего выкупа лизингополучателем}}. Позволяет обновлять ОПФ без крупных разовых затрат."}, {"type": "p", "text": "**Три субъекта лизинга:** {{1) поставщик (изготовитель); 2) лизингодатель (собственник имущества на срок сделки); 3) лизингополучатель (пользователь)}}."}, {"type": "p", "text": "**Основные виды лизинга:**"}, {"type": "ul", "items": ["**Финансовый:** {{на длительный срок (срок службы оборудования), полная выплата стоимости и переход имущества к лизингополучателю}}.", "**Оперативный:** {{на срок короче жизненного цикла (для быстро устаревающей техники); объект возвращается; платежи идут на себестоимость, ускоренная амортизация}}.", "Также делят на: **движимого/недвижимого имущества**, **чистый** (обслуживает арендатор) / **полный** (обслуживает арендодатель), **прямой** / **косвенный**, **срочный** / **возобновляемый (револьверный)**."]}, {"type": "p", "text": "**Главные отличия лизинга от аренды:** участвуют {{3 юрлица (а не 2)}}, платежи {{зафиксированы и не корректируются}}, предусмотрено {{право выкупа в собственность по остаточной цене}}, ответственность за дефекты несёт изготовитель, риск случайной порчи — лизингополучатель."}]}, {"heading": "III. Нематериальные активы (НМА)", "blocks": [{"type": "p", "text": "**НМА** — {{часть внеоборотных активов, не имеющих материального выражения, используемых длительное время и приносящих доход}}."}, {"type": "p", "text": "**Три группы НМА:** {{1) права на объекты интеллектуальной собственности (программы ЭВМ и БД, патенты, товарные знаки, топологии микросхем); 2) организационные расходы на создание юрлица; 3) деловая репутация организации}}. Качества персонала в НМА не входят."}, {"type": "p", "text": "Амортизируются тремя способами (линейным, уменьшаемого остатка, пропорционально объёму); если срок не определён — за 20 лет. **Четыре формы управления НМА:** {{лицензирование (лицензиар → лицензиат), франчайзинг, инжиниринг (технико-экономический консалтинг), эккаунтинг (сбор и анализ общей и финансовой информации)}}."}]}, {"heading": "IV. Франчайзинг: сущность, виды, плюсы и минусы", "blocks": [{"type": "p", "text": "**Франчайзинг** — {{система, при которой крупная фирма (франчайзер) предоставляет малому предприятию (франчайзи) право (франшизу) вести бизнес под своей торговой маркой, технологией и ноу-хау за плату (первоначальный взнос + регулярные роялти в % от оборота)}}."}, {"type": "p", "text": "**Составляющие системы:** пробный проект, договор франшизы, руководство по ведению дела, отбор франчайзи и постоянная поддержка."}, {"type": "p", "text": "**Пять типов франчайзинга:** {{товарный, производственный, деловой (самый популярный), дочерний, конверсионный}}. **Два вида:** {{индивидуальный (на 1 бизнес) и региональный (с владением многими предприятиями, субфранчайзинг, развивающийся)}}."}, {"type": "ul", "items": ["**Преимущества для франчайзи (4):** {{1) некоторая гарантия существования и экономия на маркетинге/консультантах; 2) гарантия поставок сырья и полуфабрикатов; 3) меньший риск при открытии дела; 4) советы и поддержка крупной фирмы}}.", "**Недостатки для франчайзи (5):** {{1) необходимость учитывать интересы партнёра и других держателей франшизы; 2) регулярные отчисления (роялти) не от прибыли, а от объёма продаж; 3) право франчайзера проверять финансовую документацию; 4) обязанность строго соблюдать инструкции (ограничение манёвра); 5) обязательный выкуп всего оборудования и материалов у партнёрской компании}}."]}]}]}, {"id": 15, "title": "Трудовые ресурсы организации. Состав и структура кадров организации", "missing": false, "source": "Строго по тетради (Часть 2)", "skeleton": ["Определения понятий «кадры предприятия» и «персонал организации»", "Классификация 1: по имущественным отношениям (собственник / наёмный работник)", "Классификация 2: по степени участия в производстве (ППП и непромышленный персонал)", "Классификация 3: по выполняемым функциям (5 категорий персонала)"], "sections": [{"heading": "I. Понятие трудовых ресурсов, кадров и персонала", "blocks": [{"type": "p", "text": "**Кадры предприятия** — это {{основной (штатный) состав работников предприятия}}."}, {"type": "p", "text": "**Персонал организации** — {{главный ресурс, от качества и эффективности которого во многом зависят результаты деятельности организации и её конкурентоспособность}}. Это {{наёмные работники, заключившие трудовой договор с работодателем}}."}]}, {"heading": "II. Классификация и структура персонала", "blocks": [{"type": "p", "text": "**1. С точки зрения имущественных отношений:**"}, {"type": "ul", "items": ["а) {{собственник организации}};", "б) {{наёмный работник}}."]}, {"type": "p", "text": "**2. По степени участия в производственной деятельности:**"}, {"type": "ul", "items": ["а) **Промышленно-производственный (основной) персонал (ППП)** — {{работники, занятые в основной производственной деятельности и в обслуживании производства}};", "б) **Непромышленный персонал** — {{работники, обслуживающие непроизводственные подразделения на территории предприятия (столовые, медпункты, ЖКХ и др.)}}."]}, {"type": "p", "text": "**3. По выполняемым функциям (5 категорий):**"}, {"type": "ul", "items": ["а) **Рабочие** — {{основные и вспомогательные рабочие, непосредственно участвующие в производстве, обслуживании оборудования и др. работах}};", "б) **Младший обслуживающий персонал (МОП)** — {{работники, занимающиеся уборкой, обслуживанием рабочих и служащих, охраной}};", "в) **Руководители** — {{работники, занятые на руководящих должностях различного уровня}};", "г) **Специалисты** — {{работники, имеющие специальное образование (управленческий, инженерный, экономический труд)}};", "д) **Технические исполнители** — {{работники, осуществляющие подготовку и оформление документов, учёт, контроль, хозобслуживание (секретари, делопроизводители)}}."]}]}]}, {"id": 16, "title": "Организация и нормирование труда. Определение норм труда. Рабочее время, режим труда и отдыха", "missing": false, "source": "Тетрадь (Часть 2) + учебник § 9.3 + фото учебника с. 63–65", "skeleton": ["Организация труда и 8 её направлений (из тетради)", "Нормирование труда, классификация норм по 4 признакам + формулы нормы времени и выработки", "Методы нормирования (аналитический и опытно-статистический) и изучения затрат времени (хронометраж, ФРД)", "Рабочее время: структура календарного фонда (табельный, максимально возможный, явочный, эффективный)", "Режим труда (норматив 40 ч/нед., сокращённый день) и учёт отработанных человеко-часов"], "sections": [{"heading": "I. Организация труда", "blocks": [{"type": "p", "text": "**Организация труда** — {{совокупность мероприятий по рациональному соединению труда работников со средствами производства в целях достижения высокой производительности труда и сохранения здоровья и работоспособности коллектива}}."}, {"type": "p", "text": "**Восемь направлений рациональной организации труда:** {{1) совершенствование разделения и кооперации труда; 2) подготовка и повышение квалификации кадров; 3) рационализация приёмов и методов труда; 4) улучшение организации рабочих мест; 5) улучшение условий труда; 6) укрепление дисциплины труда; 7) совершенствование мотивации; 8) совершенствование нормирования труда}}."}]}, {"heading": "II. Нормирование и определение норм труда", "blocks": [{"type": "p", "text": "**Нормирование труда** — {{установление мер и затрат труда в виде норм труда на выполнение определённой операции или объёма работ}}. На основе норм определяют численность персонала и расходы на оплату труда."}, {"type": "p", "text": "**Классификация норм затрат труда (4 признака из тетради):**"}, {"type": "ul", "items": ["**1. По содержанию:** {{нормы времени, нормы выработки, нормы обслуживания, нормы численности, нормы управляемости}}.", "**2. По периоду действия:** {{постоянные (условно-постоянные), временные, сезонные, разовые}}.", "**3. По числу исполнителей:** {{индивидуальные и бригадные (коллективные)}}.", "**4. По регулированию труда:** нормы численности, затрат одного работника, обслуживания, допустимого утомления, времени перерывов, объёма и качества труда, занятости, трудовых потерь, трудоёмкости."]}, {"type": "formula", "text": "tн = tо + tв + tоб + tп-з + tотд + tп.т   |   Нвыр = (Т × Кр) / Нвр", "desc": "Состав нормы времени (основное + вспомогательное + обслуживание + подготовительно-заключительное + отдых + перерывы) и формула нормы выработки."}, {"type": "p", "text": "**Методы нормирования:** **аналитический** (научный: расчётный и исследовательский) и **опытно-статистический** (по данным прошлых периодов). **Методы изучения затрат рабочего времени:** {{хронометраж (замеры повторяющихся элементов), фотография рабочего дня (все затраты за смену) и фотохронометраж}}."}]}, {"heading": "III. Рабочее время, режим труда и отдыха (по фото учебника с. 63–65)", "blocks": [{"type": "p", "text": "**Календарный фонд времени** определяется суммированием списочной численности за все календарные дни периода (или умножением среднесписочной численности на число календарных дней). Структура определяется через **баланс рабочего времени**:"}, {"type": "ul", "items": ["**Табельный фонд** = {{календарный фонд − праздничные и выходные дни}}.", "**Максимально возможный (номинальный) фонд** = {{табельный фонд − очередные отпуска}}.", "**Явочный плановый фонд** = {{максимально возможный − целодневные потери по закону (больничные, учебные отпуска, отпуск по родам и уходу)}}.", "**Явочный фактический фонд** = {{явочный плановый − непланируемые потери (прогулы, отгулы с разрешения администрации, целодневные простои)}}.", "**Эффективный (реальный) фонд** (считается в часах, остальные — в днях) — {{среднее число часов, которое должен отработать работник за плановый период}}."]}, {"type": "p", "text": "**Режим труда:** базовый норматив рабочей недели по ТК — {{40 часов}}. Сокращённый рабочий день установлен для {{подростков до 18 лет и занятых на тяжёлых и вредных работах}}."}, {"type": "p", "text": "В **отработанные человеко-часы** включаются фактически отработанные часы (с учётом сверхурочных, работы в праздники/выходные, совмещения и командировок). **Не включаются:** {{отпуска (в т. ч. по инициативе администрации), время болезни, внутрисменные простои, перерывы на кормление ребёнка, часы сокращённого дня подростков}}."}]}]}, {"id": 17, "title": "Мотивация труда и производительность труда. Принципы оплаты труда. Методы измерения производительности труда", "missing": false, "source": "Тетрадь (Часть 2) + учебник § 9.4 (с. 205–208)", "skeleton": ["Мотивация труда, пирамида потребностей А. Маслоу и 3 группы потребностей работников", "Производительность труда: выработка (В) и трудоёмкость (Тр) + формулы и 5 видов трудоёмкости", "Три метода измерения производительности труда (натуральный, трудовой, стоимостный)", "Три группы факторов роста производительности труда (из тетради)", "Определение оплаты труда и 4 принципа её организации"], "sections": [{"heading": "I. Мотивация труда", "blocks": [{"type": "p", "text": "**Мотивация труда** — {{система мер, цель которых создать у работника интерес к труду, усилить заинтересованность и повысить производительность труда}}."}, {"type": "p", "text": "**Потребности по теории А. Маслоу (из тетради):**"}, {"type": "ul", "items": ["**1. Физиологические:** {{минимальная зарплата и средства для труда}}.", "**2. Безопасность и уверенность в будущем:** {{безопасные условия труда, соцгарантии, соцпакет, высокая зарплата, пенсия, отпуска, страховка, оплата проезда и обедов}}.", "**3. Социальные контакты и общение:** {{благоприятный климат в коллективе, хорошее руководство, совместный досуг}}.", "**4. Самоуважение, самооценка и самовыражение:** {{повышение, перевод на руководящую должность, грамоты, звания, награды}}."]}, {"type": "p", "text": "**Три группы потребностей работников:** {{1) материальное вознаграждение; 2) моральное удовлетворение от труда; 3) социальный статус и положение в коллективе}}."}]}, {"heading": "II. Производительность труда и методы её измерения", "blocks": [{"type": "p", "text": "**Производительность труда** — {{эффективность использования трудовых ресурсов предприятия; определяется количеством продукции в единицу времени или затратами труда на единицу продукции}}."}, {"type": "formula", "text": "В = Q / Ч   (или В = Q / T)   |   Тр = t / Q", "desc": "В — выработка (часовая, дневная, месячная, годовая); Тр — трудоёмкость (обратная величина); Q — объём продукции; Ч — численность; t (Т) — затраченное время."}, {"type": "p", "text": "**Пять видов трудоёмкости (по учебнику):** технологическая (Ттехн = Тсд + Тповр), обслуживания (Тобсл), производственная (Тпр = Ттехн + Тобсл), управления (Ту) и полная (Тполн = Ттехн + Тобсл + Ту)."}, {"type": "p", "text": "**Три метода измерения производительности труда:**"}, {"type": "ul", "items": ["**1. Натуральный (и условно-натуральный):** {{выработка в кг, метрах, штуках — для однородной продукции (нефть, газ, лес, цемент)}}.", "**2. Трудовой:** {{отношение нормативных затрат рабочего времени к фактическим — для оценки выполнения норм}}.", "**3. Стоимостный (денежный):** {{самый распространённый — выражает объём в рублях и позволяет сравнивать разнородную продукцию}}."]}, {"type": "p", "text": "**Три группы факторов роста производительности (по тетради):** {{1) повышение технического уровня производства (новое оборудование, автоматизация, инновации, качество сырья); 2) улучшение организации и управления (нормы, сокращение простоев, оптимизация кадров и квалификации, специализация); 3) структурные изменения в производстве (доля видов продукции, ассортимент, трудоёмкость программы)}}."}]}, {"heading": "III. Принципы оплаты труда", "blocks": [{"type": "p", "text": "**Оплата труда** — {{цена трудовых ресурсов, задействованных в производственном процессе, определяемая количеством и качеством затраченного труда}}."}, {"type": "p", "text": "**Четыре принципа организации зарплаты (по тетради):**"}, {"type": "ul", "items": ["{{1. Средства на оплату труда должны быть реально заработанными}} (зависеть от доходов и результатов предприятия);", "{{2. Зарплата должна выполнять стимулирующую функцию}} (низкая оплата не стимулирует производительность);", "{{3. Учёт различий в количестве, качестве, интенсивности, сложности, условиях труда и квалификации}};", "{{4. Каждый работник должен видеть связь своей зарплаты с результатами своего труда и всего коллектива}}."]}]}]}, {"id": 18, "title": "Организация заработной платы на предприятии. Формы и системы оплаты труда. Фонд оплаты труда и его структура", "missing": false, "source": "Тетрадь (Часть 2) + учебник § 10.5 (с. 225–227)", "skeleton": ["Тарифная система (5 элементов) и бестарифная система (3 фактора)", "Сдельная форма оплаты и 4 её вида (простая, прогрессивная, премиальная, аккордная)", "Повременная форма оплаты и 2 её вида (простая, повременно-премиальная)", "Основная/дополнительная и номинальная/реальная заработная плата", "Фонд оплаты труда (ФОТ): плановый и фактический, ФОТ за отработанное и неотработанное время, формулы расчёта"], "sections": [{"heading": "I. Тарифная и бестарифная системы оплаты труда", "blocks": [{"type": "p", "text": "**1. Тарифная система** — {{совокупность норм и нормативов, обеспечивающих дифференциацию оплаты труда по сложности, условиям, интенсивности и характеру работы}}. **Пять элементов:** {{1) ЕТКС (единые тарифно-квалификационные справочники); 2) тарифные ставки, разряды, категории; 3) тарифные сетки, оклады; 4) районные коэффициенты (северные, полевые); 5) доплаты за отклонение от нормальных условий (вредность)}}."}, {"type": "p", "text": "**2. Бестарифная система** — {{зарплата работника ставится в полную зависимость от итогов работы коллектива, твёрдый оклад не устанавливается}}. Зависит от **3 факторов**: {{1) квалификационного уровня; 2) коэффициента трудового участия (КТУ); 3) фактически отработанного времени}}."}]}, {"heading": "II. Сдельная и повременная формы оплаты труда", "blocks": [{"type": "p", "text": "**1. Сдельная форма** — {{зарплата начисляется по расценкам за каждую единицу готовой продукции}} (когда можно точно измерить объём работы). **Четыре вида:**"}, {"type": "ul", "items": ["**Простая сдельная:** {{одна фиксированная расценка за единицу — сколько сделал, столько получил}}.", "**Сдельно-прогрессивная:** {{в пределах нормы — по обычной ставке, всё сверх нормы — по повышенным тарифам}}.", "**Сдельно-премиальная:** {{подвид прогрессивной (вместе не применяются); за перевыполнение выплачивается повышенный тариф или фиксированная премия}}.", "**Аккордная система:** {{в ходе работы платят минимум (не ниже прожиточного), а после сдачи всего объекта/проекта — весь остаток крупной суммой}} (строительство, IT-проекты)."]}, {"type": "p", "text": "**2. Повременная форма** — {{начисляется по тарифной ставке или окладу за фактически отработанное время}} (руководители, менеджеры, юристы). **Два вида:** **простая повременная** (почасовая, подённая, помесячная) и **повременно-премиальная** (оклад + премия за экономию, сроки и качество при выполнении условий положения о премировании)."}, {"type": "p", "text": "Различают **основную** (тариф + премия) и **дополнительную** (доплаты за ночные, обучение) ЗП, а также **номинальную** (сумма денег) и **реальную** (сколько товаров можно купить с учётом инфляции)."}]}, {"heading": "III. Фонд оплаты труда (ФОТ) и его структура (учебник с. 225–227)", "blocks": [{"type": "p", "text": "**Фонд оплаты труда (ФОТ)** — {{сумма денежных выплат по тарифным ставкам, сдельным расценкам, окладам, премиальным положениям (без поощрений из прибыли) со всеми доплатами и надбавками}}."}, {"type": "p", "text": "Различают **плановый ФОТ** (выплаты при нормальной организации труда) и **фактический ФОТ** (включает простои, сверхурочные, оплату брака не по вине рабочего). Планируют **поэлементным** или **укрупнённым** методом (плановая численность × плановая средняя ЗП)."}, {"type": "formula", "text": "ФОТсд = Тст × Ф × Чсд × Кнв   |   ФОТпв = Тст × Ф × Чпв", "desc": "Плановый ФОТ за отработанное время сдельщиков и повременщиков (Тст — тарифная ставка, Ф — эффективный годовой фонд времени, Ч — численность, Кнв — коэф. выполнения норм)."}, {"type": "p", "text": "**Структура общего ФОТ рабочих:** {{1) ФОТ за отработанное время (тарифный ФОТ + компенсационные доплаты + стимулирующие надбавки и премии) + 2) ФОТ за неотработанное время (очередные, дополнительные и учебные отпуска, льготные часы подростков, гособязанности)}}. Плюс ФОТ руководителей/специалистов/служащих (оклады по штатному расписанию + доплаты и премии) и систематическая оплата питания/жилья."}]}]}, {"id": 19, "title": "Издержки производства и реализации продукции. Классификация производственных затрат. Бюджет (смета) затрат. Методы учета затрат", "missing": false, "source": "Тетрадь (Части 2–3) + учебник § 11.3–11.4 (с. 246–255)", "skeleton": ["Понятие издержек; неявные (экономические) и явные (бухгалтерские), постоянные и переменные", "Классификация производственных затрат по 6 признакам (из тетради)", "Смета затрат: 5 обязательных экономических элементов и зачем она нужна", "Отличие группировки по элементам от статей калькуляции", "Три метода учёта затрат (нормативный с формулой Sфакт, позаказный, попередельный)"], "sections": [{"heading": "I. Понятие и состав издержек производства", "blocks": [{"type": "p", "text": "**Издержки производства** — {{расходы на производство, которые должны произвести организаторы предприятия с целью создания товаров и получения прибыли за определённый период}}."}, {"type": "ul", "items": ["**Неявные (экономические) издержки** — {{издержки упущенных возможностей (неполученный доход от неиспользованного ресурса: простаивающий станок, пустой склад)}}.", "**Явные (бухгалтерские) издержки** — {{фактические затраты предприятия, входящие в себестоимость}}; делятся на постоянные и переменные.", "**Постоянные издержки** — {{не меняются с изменением объёма производства}} (аренда, амортизация, ЗП управленцев, страховка, налоги).", "**Переменные издержки** — {{находятся в прямой зависимости от объёмов производства и реализации}} (сырьё, материалы, комплектующие, ЗП основных рабочих, топливо, энергия станков, тара, транспорт)."]}]}, {"heading": "II. Классификация производственных затрат (6 признаков из тетради)", "blocks": [{"type": "ul", "items": ["**1. По характеру участия в процессе:** {{производственные}} (изготовление продукции) и {{внепроизводственные}} (реализация, НИР, подготовка кадров).", "**2. По методам планирования и учёта:** {{по экономическим элементам}} и {{по статьям калькуляции}}.", "**3. По способам группировки:** {{простые}} (1 элемент: сырьё, ЗП) и {{комплексные}} (цеховые, общезаводские).", "**4. Относительно себестоимости:** {{прямые}} (связаны с конкретным изделием, полностью входят в его себестоимость) и {{косвенные}} (содержание оборудования, общехозяйственные — распределяются).", "**5. По зависимости от объёма:** {{переменные (пропорциональные)}} и {{постоянные (условно-постоянные)}}.", "**6. По функциональной роли:** {{основные}} (технология изготовления) и {{накладные}} (управление, обслуживание производства)."]}]}, {"heading": "III. Бюджет (смета) затрат и методы учёта затрат (учебник с. 246–255)", "blocks": [{"type": "p", "text": "**Смета затрат** группирует все расходы по экономическому содержанию (независимо от места возникновения) для составления финпланов, матбалансов и нормирования оборотных средств. **Пять обязательных экономических элементов:**"}, {"type": "ul", "items": ["{{1. Материальные затраты}} (сырьё, материалы, комплектующие, топливо, энергия за вычетом возвратных отходов);", "{{2. Затраты на оплату труда}} (ЗП, премии, компенсации);", "{{3. Отчисления на социальные нужды}} (страховые взносы / ЕСН);", "{{4. Амортизация основных фондов}} (собственных и арендованных);", "{{5. Прочие затраты}} (налоги, сборы, аренда, обязательное страхование, платежи за выбросы)."]}, {"type": "p", "text": "**Три основных метода учёта и калькулирования затрат:**"}, {"type": "ul", "items": ["**1. Нормативный метод:** составляется нормативная калькуляция и выявляются отклонения (экономия или перерасход).", "**2. Позаказный метод:** объект учёта — {{отдельный производственный заказ}} (единичное и мелкосерийное производство, ремонты).", "**3. Попередельный метод:** затраты учитываются {{по цехам (переделам, стадиям)}} (массовое производство однородной продукции)."]}, {"type": "formula", "text": "Sфакт = Sнорм ± Он", "desc": "Фактическая себестоимость при нормативном методе (Sнорм — нормативная себестоимость; Он — отклонения от норм: экономия или перерасход)."}]}]}, {"id": 20, "title": "Себестоимость продукции. Калькуляция себестоимости. Значение себестоимости и пути ее оптимизации", "missing": false, "source": "Тетрадь (Часть 3) + учебник § 11.4–11.5 (с. 249–257)", "skeleton": ["Определение себестоимости и её значение как ценообразующего фактора", "Калькуляция себестоимости: понятие и 6 видов (плановая, сметная, нормативная, проектная, отчётная, хозрасчётная)", "Типовые статьи калькуляции (с. 250) и 3 вида себестоимости (цеховая, производственная, полная)", "Структура себестоимости по отраслям (материало-, трудо-, энерго-, фондоёмкие)", "Три основных направления снижения издержек и оптимизации себестоимости (из тетради)"], "sections": [{"heading": "I. Понятие и значение себестоимости", "blocks": [{"type": "p", "text": "**Себестоимость продукции (работ, услуг)** — {{стоимостная оценка используемых в процессе производства ресурсов: сырья, материалов, топлива, энергии, основных фондов, трудовых ресурсов и других затрат производства и реализации продукции}}."}, {"type": "p", "text": "**Значение:** себестоимость — {{главный ценообразующий фактор}}, напрямую влияющий на прибыль и конкурентоспособность. Систематическое снижение издержек — основное средство повышения прибыльности предприятия."}, {"type": "p", "text": "По преобладающему элементу себестоимости отрасли делят на {{материалоёмкие (лёгкая, пищевая), трудоёмкие (угольная, приборостроение), энергоёмкие (алюминиевая) и фондоёмкие (нефтедобыча)}}."}]}, {"heading": "II. Калькуляция себестоимости (учебник с. 249–254)", "blocks": [{"type": "p", "text": "**Калькуляция** — {{вычисление себестоимости единицы конкретного вида продукции или работы в денежной форме}}. Система расчётов называется **калькулированием**."}, {"type": "p", "text": "**Шесть видов калькуляции:** {{плановая}} (макс. допустимые затраты на план), {{сметная}} (на разовые заказы со стороны), {{нормативная}} (по текущим нормам), {{проектная}} (при подготовке новых производств), {{отчётная}} (фактическая себестоимость, включает потери от брака), {{хозрасчётная}} (для подразделений)."}, {"type": "p", "text": "**Три вида себестоимости по охвату статей калькуляции (табл. 11.2, с. 250):**"}, {"type": "ul", "items": ["**1. Цеховая себестоимость** (статьи 1–10): {{сырьё и материалы (− возвратные отходы), покупные полуфабрикаты, топливо и энергия на техцели, основная и доп. ЗП производственных рабочих, соцвзносы, расходы на подготовку и освоение, содержание и эксплуатация оборудования, цеховые расходы}}.", "**2. Фабрично-заводская (производственная)** = {{цеховая + общехозяйственные (11) + прочие производственные расходы (12)}}.", "**3. Полная себестоимость** = {{производственная + потери от брака (13) + внепроизводственные/коммерческие расходы на сбыт (14)}}."]}]}, {"heading": "III. Пути оптимизации себестоимости (по тетради)", "blocks": [{"type": "p", "text": "**Три основных направления снижения издержек:**"}, {"type": "ul", "items": ["**1. Повышение технического уровня производства:** {{механизация и автоматизация; разработка и внедрение прогрессивных инновационных технологий; замена и модернизация устаревшего оборудования}}.", "**2. Рациональное использование ресурсов (бережливое производство):** {{ресурсосберегающие технологии; входной контроль качества сырья и выбор выгодных поставщиков; оптимальный размер запускаемой партии; сокращение потерь от брака}}.", "**3. Совершенствование организации производства, труда и управления:** {{современные методы организации труда и улучшение условий; повышение квалификации кадров; совершенствование управления}}."]}]}]}, {"id": 21, "title": "Ценообразование. Цена и ее функции, виды цен. Ценовая политика предприятия", "missing": false, "source": "Строго по тетради (Часть 3)", "skeleton": ["Определение цены, её главная задача и 5 функций", "Классификация видов цен по 3 признакам (оборот, регулирование, время действия)", "Ценообразование: 5 этапов процесса и 3 группы методов (затратные, рыночные, параметрические)", "Ценовая политика: стратегия и тактика; 3 стратегические цели и текущие (краткосрочные) цели", "Пример ценовой стратегии — «снятие сливок» и её преимущества"], "sections": [{"heading": "I. Понятие цены и 5 её функций", "blocks": [{"type": "p", "text": "**Цена** — {{важнейшая экономическая категория, денежное выражение стоимости товара}}. Основная задача — обеспечивать максимальную выручку; от неё зависят прибыль, конкурентоспособность и финансовая устойчивость."}, {"type": "p", "text": "**Пять функций цены:**"}, {"type": "ul", "items": ["**1. Учётная:** {{отражает затраты труда на выпуск и реализацию; служит для оценки эффективности и планирования}}.", "**2. Распределительная:** {{включение в цену/себестоимость налогов для наполнения бюджетных и внебюджетных фондов}}.", "**3. Балансирования спроса и предложения:** {{гибкий инструмент для достижения соответствия между производством, потреблением и спросом}}.", "**4. Рационального размещения производства:** {{перелив капиталов в секторы экономики с более высокой нормой прибыли}}.", "**5. Стимулирующая:** {{ускоряет НТП, улучшает качество, увеличивает выпуск и стимулирует спрос}}."]}]}, {"heading": "II. Виды цен (3 признака)", "blocks": [{"type": "ul", "items": ["**1. По характеру оборота:** {{оптовые}} (между предприятиями и сбытом), {{розничные}} (населению), {{закупочные}} (на сельхозпродукцию для переработки), {{тарифы}} (транспорт и платные услуги).", "**2. По сфере регулирования:** {{свободные / нерегулируемые}} (по спросу и предложению), {{регулируемые}} (под контролем государства), {{договорные}} (по соглашению сторон с взаимными обязательствами).", "**3. По времени действия:** {{твёрдые / постоянные}} (не меняются за срок договора), {{текущие / меняющиеся}} (корректируются по рынку), {{сезонные}}."]}]}, {"heading": "III. Этапы и методы ценообразования", "blocks": [{"type": "p", "text": "**Пять этапов ценообразования:** {{1) постановка цели ценовой политики; 2) сбор и анализ рынка, спроса и конкурентов; 3) выбор методов ценообразования; 4) обоснование окончательной цены, системы скидок и надбавок; 5) корректировка поведения под рыночную конъюнктуру}}."}, {"type": "p", "text": "**Три группы методов ценообразования:**"}, {"type": "ul", "items": ["**1. Затратные (ориентированные на издержки):** {{метод полных издержек, прямых затрат, учёта рентабельности инвестиций, анализа безубыточности}}.", "**2. Рыночные:** ориентированные на потребителя (воспринимаемая ценность, макс. приемлемая цена), на уровень спроса и на конкурентов ({{следование за рыночными ценами, следование за лидером, метод престижных цен}}).", "**3. Параметрические:** {{агрегатный, балловый, метод удельных показателей}}."]}]}, {"heading": "IV. Ценовая политика и стратегии предприятия", "blocks": [{"type": "p", "text": "**Ценовая политика** — {{механизм и модель принятия решений о поведении предприятия на рынке для достижения целей хозяйственной деятельности}}. Включает долгосрочную **стратегию** и краткосрочную **тактику**."}, {"type": "p", "text": "**Три стратегические цели:**"}, {"type": "ul", "items": ["**1. Обеспечение сбыта (выживаемость):** в жёсткой конкуренции — рост сбыта и эффект масштаба для снижения издержек и цены.", "**2. Максимизация прибыли:** установление цены для максимального возмещения затрат, роста доходности и инвестиций.", "**3. Удержание рынка:** сохранение позиций, предотвращение спада сбыта и обострения конкуренции."]}, {"type": "p", "text": "**Текущие (краткосрочные) цели:** стабилизация рынка, снижение влияния колебаний цен на издержки, сохранение ценового лидерства, ограничение конкуренции, имидж, стимулирование слабых товаров."}, {"type": "p", "text": "**Пример стратегии — «снятие сливок»:** на новый товар ставят максимально высокую цену (для готовых платить), а затем снижают для привлечения новых покупателей. Плюсы: {{можно исправить ошибку в цене, большая прибыль, сдерживание избыточного спроса}}."}]}]}, {"id": 22, "title": "Показатели деятельности предприятия: прибыль и рентабельность. Виды и показатели рентабельности", "missing": false, "source": "Тетрадь (Часть 3) + учебник § 13.3 (с. 304–307)", "skeleton": ["Сущность прибыли, убытка и финансового результата", "Три функции прибыли (оценочная, стимулирующая, фискальная)", "Виды прибыли по 3 классификациям + формулы Преал и Пбаланс", "Определение рентабельности как относительного показателя эффективности", "Основные виды и формулы рентабельности (продукции, фондов, продаж, активов, собственного капитала)"], "sections": [{"heading": "I. Сущность, функции и виды прибыли (по тетради)", "blocks": [{"type": "p", "text": "**Прибыль** — {{чистый доход, созданный в процессе предпринимательской деятельности (превышение выручки над себестоимостью)}}. Если затраты превышают выручку — возникает **убыток**. **Финансовый результат** — выраженный в деньгах итог деятельности (прирост или уменьшение собственного капитала)."}, {"type": "p", "text": "**Три функции прибыли:**"}, {"type": "ul", "items": ["**1. Оценочная:** {{отражает реальный финансовый результат и эффективность производства (отличает прибыль от дохода)}}.", "**2. Стимулирующая:** {{обеспечивает самофинансирование из чистой прибыли (развитие производства, НТП, соцразвитие и поощрение персонала)}}.", "**3. Фискальная (налоговая):** {{источник отчислений в госбюджет и внебюджетные фонды}}."]}, {"type": "p", "text": "**Виды прибыли (по бухучёту):**"}, {"type": "ul", "items": ["**Прибыль от реализации (Преал)** = {{Выручка − Затраты (себестоимость)}} — главная часть, от основной деятельности.", "**Балансовая прибыль (Пбаланс)** = {{Преал ± доходы и расходы от внереализационной деятельности}} (аренда, дивиденды, дотации).", "**Валовая прибыль:** {{чистая выручка − себестоимость продаж (без управленческих и сбытовых расходов)}}.", "**Чистая прибыль:** {{балансовая прибыль − сумма налогов (налог на прибыль, штрафы, пени)}}."]}, {"type": "p", "text": "Также выделяют прибыль по видам деятельности ({{операционная, инвестиционная, финансовая}}) и по налогообложению ({{налогооблагаемая и не подлежащая налогообложению}})."}]}, {"heading": "II. Виды и показатели рентабельности (учебник с. 304–306)", "blocks": [{"type": "p", "text": "**Рентабельность** — {{относительный показатель эффективности производства, характеризующий уровень отдачи затрат и степень использования ресурсов}} (измеряется в %, отношение прибыли к затратам, выручке или активам)."}, {"type": "formula", "text": "Rпрод = (Прибыль / Себестоимость) × 100%", "desc": "Рентабельность отдельных видов продукции или всей товарной продукции."}, {"type": "formula", "text": "Rпр-ва = (Балансовая (чистая) прибыль / (ОПФ + Матер. оборот. средства)) × 100%", "desc": "Рентабельность производства (производственных фондов)."}, {"type": "formula", "text": "Rреал = (Прибыль от реализации / Выручка от реализации) × 100%", "desc": "Рентабельность реализации (продаж) — доходность каждого рубля выручки."}, {"type": "formula", "text": "Rакт = (Прибыль / Совокупные активы) × 100%   |   Rск = (Прибыль / Собственный капитал) × 100%", "desc": "Рентабельность активов (капитала) и рентабельность собственного капитала. Аналогично считают рентабельность текущих активов и чистых активов."}]}]}, {"id": 23, "title": "Экономическая эффективность фирм. Факторы, влияющие на прибыль. Распределение и использование прибыли", "missing": false, "source": "Тетрадь (Часть 3) + учебник § 13.2 и § 16.1 (с. 300–304, 345–347)", "skeleton": ["Экономический эффект (абсолютный) и экономическая эффективность (относительная), система показателей", "Классификация показателей эффективности (оценочные/затратные; абсолютные, относительные, структурные, приростные)", "Внутренние и внешние факторы, влияющие на прибыль + 4 ключевых фактора из тетради", "Три принципа распределения прибыли и налог на прибыль", "Использование чистой прибыли: фонд накопления, фонд потребления и резервный фонд"], "sections": [{"heading": "I. Экономическая эффективность фирмы (учебник § 16.1)", "blocks": [{"type": "p", "text": "**Экономический эффект** — {{полезный результат в стоимостной оценке (прибыль, экономия затрат) — абсолютная величина (в рублях)}}."}, {"type": "p", "text": "**Экономическая эффективность** — {{соотношение между результатами деятельности и затратами (ресурсами) — относительная величина (коэффициент или %)}}."}, {"type": "p", "text": "Для оценки используют **систему показателей**: их делят на {{оценочные и затратные}}, а по форме выражения — на {{абсолютные (стоимостные и натуральные), относительные, средние, структурные и приростные}}. В рынке на первом месте — объём продаж, прибыль и рентабельность."}]}, {"heading": "II. Факторы, влияющие на прибыль", "blocks": [{"type": "p", "text": "Факторы делят на **внутренние** ({{ресурсы, техника и технологии, компетентность руководства, конкурентоспособность, организация труда}}) и **внешние** ({{конъюнктура рынка, цены на ресурсы, нормы амортизации, налогообложение}})."}, {"type": "p", "text": "**Четыре главных фактора изменения прибыли (по тетради):**"}, {"type": "ul", "items": ["**1. Изменение объёма продаж:** {{рост прибыли идёт за счёт снижения доли постоянных расходов на единицу продукции}}.", "**2. Рост цен на товар:** {{при стабильной экономике может снизить сбыт и прибыль; инфляционный рост также снижает прибыль из-за удорожания сырья}}.", "**3. Снижение себестоимости:** {{прямо ведёт к росту прибыли (но имеет предел — без потери качества)}}.", "**4. Изменение структуры ассортимента:** {{оптимизация, обновление номенклатуры и внедрение новых изделий}}."]}]}, {"heading": "III. Распределение и использование прибыли (учебник с. 302–303)", "blocks": [{"type": "p", "text": "**Три принципа распределения прибыли:** {{1) материальная заинтересованность работников в высоких результатах при меньших затратах; 2) накопление собственного капитала; 3) выполнение обязательств перед госбюджетом}}."}, {"type": "p", "text": "Балансовая прибыль сначала направляется на **платежи в бюджет (налог на прибыль)**, а остающаяся в распоряжении **чистая прибыль** распределяется предприятием самостоятельно по **трём фондам**:"}, {"type": "ul", "items": ["**1. Фонд накопления:** {{финансирование развития — капвложения, модернизация, реконструкция, новое строительство, погашение долгосрочных ссуд, пополнение оборотных средств}}.", "**2. Фонд потребления:** {{соцразвитие и материальное поощрение коллектива — годовые премии, пособия, оплата проезда, беспроцентные ссуды, соцльготы, выплата дивидендов и процентов по ценным бумагам}}.", "**3. Резервный фонд:** {{покрытие возможных убытков, кредиторской задолженности при прекращении деятельности, выплата дивидендов по привилегированным акциям при нехватке чистой прибыли}}."]}]}]}, {"id": 24, "title": "Основные показатели деятельности фирмы в IT-отрасли. Критерии оценки эффективности применения информационных технологий", "missing": true, "missing_note": "Глава временно отмечена как отсутствующая — нет в тетради и базовом учебнике Грибова/Грузинова. Уточни у преподавателя, какие именно показатели и критерии эффективности ИТ нужно выучить, и допиши в заметки.", "source": "Уточнить у преподавателя", "skeleton": ["Раздел отсутствует в текущем конспекте", "Уточнить у преподавателя конкретные IT-показатели и критерии эффективности (например, TCO, ROI и т. д.)"], "sections": [{"heading": "Раздел ожидает уточнения у преподавателя", "blocks": [{"type": "note", "text": "По билету № 24 нет конспекта в тетради и учебнике. После уточнения у преподавателя запиши ключевые пункты в поле «Мои заметки» внизу карточки или скинь мне — я сразу обновлю тренажёр."}]}]}, {"id": 25, "title": "Маркетинговая деятельность предприятия. Принципы SWOT-анализа. Планирование рыночного спроса на продукцию", "missing": false, "source": "Тетрадь (Части 4, 6) + конспект по спросу + схема 7.4 (макросреда)", "skeleton": ["Маркетинговая среда: внутренняя среда (3 блока) и внешняя микросреда (5 участников)", "Внешняя макросреда: 6 основных сил (схема 7.4)", "SWOT-анализ: расшифровка 4 категорий и параметры оценки сильных/слабых сторон", "Рыночный спрос, 3 вида спроса по уровню маркетинга и 2 типа рынков", "Рыночная доля и 2 источника информации для оценки спроса"], "sections": [{"heading": "I. Маркетинговая окружающая среда предприятия", "blocks": [{"type": "p", "text": "Факторы среды делятся на **контролируемые (внутренняя среда)** и **неконтролируемые (внешняя среда: микросреда и макросреда)**. С микросредой идёт встречное влияние, к макросреде предприятие должно приспосабливаться."}, {"type": "ul", "items": ["**Внутренняя среда (3 блока):** {{1) производственная среда}} (структура, технология, кадры, сырьё, оборудование); {{2) управленческая среда}} (структура, функции, инфопотоки, решения, культура); {{3) экономические результаты}} (финансы, издержки, прибыль, рентабельность, фондоотдача).", "**Внешняя микросреда (5 элементов):** {{поставщики; посредники (товародвижение, торговые, маркетинговые агентства, банки); конкуренты (желания, товарно-родовые, товарно-видовые, марки); клиенты (5 рынков: потребительский, производителей, перепродавцов, госучреждений, международный); контактные аудитории (СМИ, госорганы, публика, финансовые круги)}}."]}, {"type": "p", "text": "**Макросреда** — {{совокупность внешних факторов, влияющих на всю микросреду и не подвластных прямому управлению предприятия}}. **Шесть основных сил (схема 7.4):**"}, {"type": "ul", "items": ["**1. Социально-демографические:** {{численность и плотность населения, рождаемость/старение, миграция, уровень образования, браки/разводы, национально-религиозный состав}}.", "**2. Экономические:** {{динамика потребления, эластичность спроса, финансово-валютное положение, фискальная политика, безработица, банковские ставки}}.", "**3. Природные:** {{природные ресурсы, обеспеченность сырьём и топливом, уровень загрязнения среды}}.", "**4. Научно-технические:** {{ускорение НТП, расходы на НИОКР, госконтроль безопасности товаров, квалификация кадров}}.", "**5. Политико-правовые:** {{законодательное регулирование бизнеса, требования госорганов, группы защиты общественности}}.", "**6. Культурные:** {{уровень культурного развития, формы культур, культурные и нравственные ценности потребителей}}."]}]}, {"heading": "II. Принципы SWOT-анализа", "blocks": [{"type": "p", "text": "**SWOT-анализ** — {{метод стратегического планирования, разделяющий факторы внутренней и внешней среды на 4 категории}}: **S — Strengths** ({{сильные стороны}}), **W — Weaknesses** ({{слабые стороны}}), **O — Opportunities** ({{возможности}}), **T — Threats** ({{угрозы}})."}, {"type": "p", "text": "Сильные и слабые стороны — {{внутренняя среда (что есть сейчас)}}; возможности и угрозы — {{внешняя среда (что может возникнуть)}}. Сильные и слабые стороны оценивают по единым параметрам: {{уникальность предложения, менеджмент и опыт персонала, чёткость системы управления и бизнес-процессов, финансы и банки, организация отдела продаж, издержки производства}}."}]}, {"heading": "III. Планирование рыночного спроса на продукцию", "blocks": [{"type": "p", "text": "**Рыночный спрос** — {{общий объём продаж определённой марки товара (или их совокупности) на конкретном рынке за установленный период}}. Главная задача прогнозирования сбыта — определить величину спроса и рыночную долю по сегментам."}, {"type": "p", "text": "**Три вида спроса по уровню маркетинговых усилий:**"}, {"type": "ul", "items": ["**Первичный (нестимулированный):** {{суммарный спрос без использования маркетинга}}.", "**Рыночный потенциал:** {{предел спроса при росте затрат на маркетинг в отрасли (когда новые расходы уже не дают роста продаж)}}.", "**Текущий рыночный спрос:** {{объём продаж при текущих условиях среды и уровне маркетинговых усилий}}."]}, {"type": "p", "text": "**Два типа рынков по реакции на маркетинг:** {{расширяющийся}} (реагирует на маркетинг) и {{нерасширяющийся}} (не реагирует)."}, {"type": "p", "text": "**Рыночная доля** — {{отношение объёма продаж конкретного товара одной организации к общему объёму продаж этого товара всеми компаниями на рынке}}. Высокая доля даёт эффект масштаба и снижает себестоимость. **Источники оценки спроса:** {{1) официальная статистика; 2) специальные маркетинговые исследования}}."}]}]}, {"id": 26, "title": "Инновационная деятельность предприятия. Инновации и инвестиции", "missing": true, "missing_note": "Частично отсутствует: есть блок по инновационному бизнесу и полная база по инвестициям (см. также билет № 13), но отдельной лекции про виды инноваций и инновационный процесс в тетради нет — нужно уточнить у преподавателя.", "source": "Уточнить у преподавателя (частично есть из файла по бизнесу и учебника § 7.3)", "skeleton": ["Уточнить у преподавателя: понятие и классификация инноваций, этапы инновационного процесса", "Уже есть: инновационный бизнес и венчур (из файла «Виды предпринимательства»)", "Уже есть: сущность инвестиций, реальные/портфельные инвестиции и связь с обновлением техники (см. билет 13)"], "sections": [{"heading": "Что нужно уточнить у преподавателя", "blocks": [{"type": "note", "text": "Отдельного конспекта по инновационной деятельности (виды инноваций, жизненный цикл инноваций, показатели инновационной активности) в тетради и учебнике нет — уточни у преподавателя и добавь в «Мои заметки»."}]}, {"heading": "Имеющийся материал: Инновационный бизнес и инвестиции", "blocks": [{"type": "p", "text": "**Инновационный бизнес (из конспекта по видам бизнеса)** — {{модель предпринимательства, связанная с новаторством и коммерциализацией научных исследований (в т. ч. через венчурный бизнес)}}, которая повышает эффективность экономики, снижает издержки и внедряет экологичные ресурсосберегающие технологии."}, {"type": "p", "text": "**Проблемы и перспективы:** главные барьеры — {{высокий уровень риска и нехватка у авторов идей собственных средств}}; решение — развитие венчурного инвестирования, внебюджетные ресурсы и кредитно-гарантийная господдержка."}, {"type": "p", "text": "**Связь с инвестициями (из учебника § 7.3):** **инвестиции** — {{долгосрочные вложения капитала (реальные и портфельные) с целью получения прибыли и положительного эффекта}}. Без инвестиций невозможно обновление материально-технической базы, внедрение инновационных технологий и выпуск конкурентоспособной продукции (подробные источники и формулы эффективности — в билете № 13)."}]}]}, {"id": 27, "title": "Планирование деятельности организации (предприятия). Внутрифирменное планирование: сущность, принципы, классификация планов. Значение планирования в условиях рыночной системы", "missing": false, "source": "Строго по тетради (Части 5 и 6)", "skeleton": ["Сущность планирования и его значение как центрального звена управления", "Девять принципов планирования (из тетради)", "Классификация планирования по 5 признакам (сроки, содержание, уровень, обоснование, степень разработки)", "Пять этапов внутрифирменного планирования (прогнозирование → постановка задач → корректировка → бюджет → конкретизация)", "Нормативная база планирования: определение и 5 групп показателей"], "sections": [{"heading": "I. Сущность, значение и 9 принципов планирования", "blocks": [{"type": "p", "text": "**Планирование деятельности организации** — {{разработка и установление руководством системы качественных и количественных показателей развития предприятия, определяющих темпы, пропорции и тенденции как в текущем периоде, так и на перспективу}}. Это центральное звено всей системы управления и регулирования производства в рынке."}, {"type": "p", "text": "**Девять принципов планирования:**"}, {"type": "ul", "items": ["**1. Научность:** {{инженерные и экономические расчёты, система норм и нормативов}}.", "**2. Комплексность:** {{взаимосвязь всех сфер — производственно-сбытовой, научно-технической, маркетинговой, экономической, трудовой}}.", "**3. Непрерывность:** {{объединение и преемственность плановых решений на всех горизонтах}}.", "**4. Гибкость:** {{корректировка показателей при изменении рыночных условий (спроса)}}.", "**5. Напряжённость:** {{уровень сложности, количества и качества заданий для подразделений}}.", "**6. Точность:** {{конкретность, детализация, реальность и выполнимость планов}}.", "**7. Экономичность:** {{эффект от плана должен превышать затраты на его разработку и реализацию}}.", "**8. Обязательность (директивность):** {{план — программа действий, каждый несёт ответственность за выполнение}}.", "**9. Участие:** {{вовлечение всех подразделений и исполнителей; сокращение непроизводительных потерь}}."]}]}, {"heading": "II. Классификация планирования (5 признаков)", "blocks": [{"type": "ul", "items": ["**1. По срокам:** а) {{перспективное / стратегическое}} (3–5, 10 лет и более — новые продукты, техника, сбыт); б) {{текущее / годовое}} (с разбивкой по кварталам и месяцам); в) {{оперативно-производственное / календарное}} (месяц, декада, смена, час — завершающий этап).", "**2. По содержанию:** {{технико-экономическое, оперативно-технологическое, социально-трудовое, финансово-инвестиционное}}.", "**3. По уровню управления:** {{фирменное, корпоративное, внутриструктурное}}.", "**4. По методам обоснования:** {{рыночное (свободное), индикативное (рекомендательное), директивное (обязательное)}}.", "**5. По степени разработки:** {{приближённое и детальное}}."]}]}, {"heading": "III. Внутрифирменное планирование и нормативная база", "blocks": [{"type": "p", "text": "**Пять этапов внутрифирменного планирования:**"}, {"type": "ul", "items": ["**1. Прогнозирование:** {{анализ перспектив экономики, рынков, смежных отраслей → формулировка целей и генеральной стратегии}}.", "**2. Постановка задач:** {{разбивка общих целей по подразделениям и работникам, определение ресурсов}}.", "**3. Корректировка планов:** {{уточнение финансового плана и производственного цикла при изменении условий}}.", "**4. Составление бюджета:** {{баланс доходов и расходов для распределения ресурсов (сметы доходов/расходов, затрат на производство/реализацию, капвложений)}}.", "**5. Конкретизация планов:** {{графики работ, обязанности, доведение плана до исполнителей}}."]}, {"type": "p", "text": "**Нормативная база** — {{комплекс норм и нормативов использования трудовых, материальных и финансовых ресурсов}}. **Пять групп показателей:** {{1) главные нормативы (норма прибыли на инвестированный капитал); 2) цена, скидки, себестоимость; 3) нормативы организации труда и ЗП; 4) оптимальный уровень складских запасов и готовой продукции; 5) нормативы денежных потоков и предельной дебиторской задолженности}}."}]}]}, {"id": 28, "title": "Виды и методы планирования организации. Стратегическое планирование организации. Бизнес-план предприятия", "missing": false, "source": "Тетрадь (Часть 5) + файлы по бизнес-плану + учебник § 15.3–15.4", "skeleton": ["Шесть методов планирования (балансовый, расчётно-аналитический, нормативный, экономико-математический, графоаналитический, программно-целевой)", "Стратегическое планирование: сущность, 7 задач и основные функции (учебник § 15.3)", "Бизнес-план: определение, 2 аспекта (новое и действующее предприятие), цель и 7 задач", "Структура бизнес-плана: Резюме + 7 разделов (продукт, рынок, конкуренты, маркетинг, производство, организация, финансы)", "Четыре вида бизнес-планов (производственный, инвестиционный, план санации, для получения кредитов/малых производств)"], "sections": [{"heading": "I. Шесть методов планирования (по тетради)", "blocks": [{"type": "ul", "items": ["**1. Балансовый:** {{согласование ресурсов и потребностей через материальные и стоимостные балансы}} (кадров, доходов/расходов, рабочего времени).", "**2. Расчётно-аналитический:** {{определение плановых показателей на базе анализа прошлых периодов, тенденций и факторов}}.", "**3. Нормативный:** {{планирование на основе норм и нормативов затрат ресурсов}}.", "**4. Экономико-математический:** {{модели зависимости показателей от факторов, многовариантный расчёт и выбор оптимума}}.", "**5. Графоаналитический:** {{наглядное графическое отображение тенденций — графики, диаграммы, сетевые графики}}.", "**6. Программно-целевой:** {{комплексные целевые программы для сложных задач — реконструкция, экология, антикризис}}."]}]}, {"heading": "II. Стратегическое планирование (учебник с. 330–332)", "blocks": [{"type": "p", "text": "**Стратегическое планирование** — {{разработка и реализация системы мер по осуществлению выбранных стратегий и достижению долгосрочных целей с учётом взаимосвязей между предприятием и внешней средой}}."}, {"type": "p", "text": "**Функции процесса стратегического планирования:** {{1) определение долгосрочной стратегии, целей и задач; 2) создание стратегических хозяйственных подразделений; 3) маркетинговые исследования; 4) ситуационный анализ и выбор направления роста; 5) стратегия маркетинга и укрупнённое планирование производства; 6) выбор тактики; 7) контроль, оценка и корректировка стратегии}}."}]}, {"heading": "III. Бизнес-план: сущность, задачи и 7 разделов", "blocks": [{"type": "p", "text": "**Бизнес-план** — {{документ, описывающий основные аспекты предпринимательской деятельности, анализирующий главные проблемы и способы их решения}}. Рассматривается в **2 аспектах**: {{1) как ТЭО нового предприятия; 2) как план развития уже существующего}}."}, {"type": "p", "text": "**Главная функция:** ответить, стоит ли вкладывать деньги и окупит ли доход затраты, и привлечь партнёров/инвесторов. **Задачи:** определить направления и рынки, цели, ассортимент/издержки, кадры, маркетинг, финансы и оценку рисков."}, {"type": "p", "text": "**Структура бизнес-плана (Резюме + 7 разделов по § 15.4):**"}, {"type": "ul", "items": ["**Резюме:** {{«визитная карточка» до 2 стр. — что получит инвестор и каков риск потери денег}}.", "**1. Описание продукта (услуги):** {{какие потребности закрывает, полезный эффект, отличие от конкурентов, цена и затраты}}.", "**2. Анализ рынка:** {{круг потребителей, ёмкость рынка, объёмы продаж (или тест пробной партией)}}.", "**3. Оценка конкурентов:** {{их состояние, уязвимости, выбор тактики борьбы}}.", "**4. Стратегия маркетинга:** {{товародвижение, ценообразование, реклама, стимулирование, репутация}}.", "**5. План производства (или торговый):** {{подтвердить расчётами реальность выпуска в срок и с нужным качеством, мощности, сырьё, издержки}}.", "**6. Организационный план:** {{кадры, условия оплаты, компаньоны, оргсхема управления}}.", "**7. Финансовый план:** {{источники средств, прогноз продаж, баланс доходов и расходов, таблица доходов/затрат, баланс активов/пассивов, график безубыточности}}."]}]}, {"heading": "IV. Четыре вида бизнес-планов", "blocks": [{"type": "ul", "items": ["**1. Производственный:** {{на год с разбивкой по кварталам/месяцам для внутреннего управления; коммерческая тайна}} (разделы: цели, характеристика, анализ среды, потребности в ресурсах).", "**2. Инвестиционный:** {{инструмент привлечения инвесторов для капвложений; учитывает возвратность кредита и проценты}}.", "**3. Финансового оздоровления (план санации):** {{антикризисный план при угрозе банкротства для восстановления платёжеспособности и реорганизации}}.", "**4. Для получения кредитов (малых производств):** {{пополнение оборотных средств и проекты развития; банкам важны залог/поручители и реалистичные расчёты}} (описание фирмы, финпоказатели, сопроводительные документы)."]}]}]}, {"id": 29, "title": "Характеристика плана производства и технического развития предприятия", "missing": false, "source": "Строго по твоему конспекту + учебник с. 136–137", "skeleton": ["Сущность плана производства и 7 компромиссов, достигаемых в процессе планирования", "Планирование производства: 8 блоков информации годового плана + вывод (база всех планов)", "Планирование технического развития производства и определение техперевооружения", "Показатели эффективности техразвития: экономическая, общая и сравнительная эффективность (и их разграничение)", "Формулы приведённых затрат (3.8) и нормативного срока окупаемости (3.9)"], "sections": [{"heading": "I. Сущность и подходы к разработке плана производства", "blocks": [{"type": "p", "text": "**План производства** — {{определяет главные генеральные направления перспективного роста всех подразделений организации, главные цели и задачи текущего планирования организации и управления производством}}."}, {"type": "p", "text": "**Достигается компромисс между 7 возможностями:** {{1) выпуском и сбытом товаров; 2) способностью новой продукции замещать старую; 3) расходами на хранение и транспортировку ресурсов; 4) инвестициями и доходами; 5) издержками и прибылью; 6) потенциалом развития и капиталовложениями; 7) освоением новых услуг и рисками}}. Требует привлечения специалистов технического, маркетингового и экономического профилей."}]}, {"heading": "II. Планирование производства", "blocks": [{"type": "p", "text": "**Планирование производства** — {{процесс разработки и выполнения основных показателей годового плана}}. Содержит **8 блоков**: {{1) главную цель производственной деятельности; 2) объёмы, сроки, количественные и качественные показатели по всей номенклатуре; 3) расчёт производственной мощности; 4) потребность в ресурсах; 5) распределение работ по подразделениям; 6) ответственных исполнителей и сроки; 7) средства и методы достижения показателей; 8) обоснование форм организации и контроля}}."}, {"type": "p", "text": "**Вывод:** план производства является для предприятия {{базой комплексного социально-экономического планирования всей внутрифирменной деятельности; на его основе разрабатываются все остальные планы}}."}]}, {"heading": "III. Планирование технического развития производства", "blocks": [{"type": "p", "text": "**Планирование техразвития** — {{комплекс технических, организационных, планово-экономических и социальных мероприятий для повышения техуровня, выпуска качественной продукции, роста производительности труда, улучшения использования ОПФ, управления и условий труда}}."}, {"type": "p", "text": "Направлено на модернизацию, техперевооружение, реконструкцию, расширение, новое строительство и внедрение инноваций. **Техническое перевооружение** — {{повышение техуровня отдельных участков до современных требований путём внедрения новой техники, модернизации, замены оборудования, комплексной механизации и автоматизации без расширения площадей}}."}]}, {"heading": "IV. Показатели уровня технического развития (с. 136–137)", "blocks": [{"type": "ul", "items": ["**1. Экономическая эффективность** — {{отношение полезного экономического результата (эффекта: прибыли, снижения издержек или прироста ВВП) к произведённым капвложениям}}. Эффективность выражается {{относительными показателями (коэффициентами)}}, а эффект — {{абсолютными (рублями)}}.", "**2. Общая эффективность** — {{соотношение затрат и дохода/прибыли на единицу вложений}} (фондоотдача, рентабельность фондов). Используется для {{анализа вариантов и оценки последствий реализации наилучшего}}.", "**3. Сравнительная эффективность** — {{экономия затрат при реализации наилучшего варианта новой техники по сравнению с базовой}} (приведённые затраты, срок окупаемости допвложений). Служит для {{выбора наилучшего варианта и расчёта величины эффекта}}."]}, {"type": "p", "text": "**4. Расчёт эффективности капвложений:** простые методы не учитывают колебания прибыли по годам и инфляцию. Для выбора варианта применяют **показатель приведённых затрат**:"}, {"type": "formula", "text": "Зприв = Ci + Eн · Ki   (3.8)   |   Ток. норм = 1 / Eн   (3.9)", "desc": "Зприв — приведённые затраты по i-му варианту (руб.); Ci — годовые текущие затраты / себестоимость (руб.); Eн — отраслевой нормативный коэф. эффективности; Ki — капитальные вложения (руб.). Критерий выбора — минимум Зприв."}]}]}, {"id": 30, "title": "Качество и конкурентоспособность продукции. Продукт предприятия. Управление качеством продукции", "missing": false, "source": "Тетрадь (Часть 4) + файл konspekt_kachestvo.docx + учебник § 3.6", "skeleton": ["Сущность качества, относительность оценки и 7 групп показателей качества (в т. ч. 4 свойства надёжности)", "Стандартизация, понятие стандарта, разделы ГОСТ РФ и 5 категорий стандартов", "Управление качеством: стандарты ИСО 9000, политика в области качества и 11 этапов петли качества", "Сертификация продукции: сущность, задачи и органы проведения", "Конкурентоспособность продукции и её формула (Качество + Цена + Обслуживание)"], "sections": [{"heading": "I. Сущность качества и 7 групп его показателей", "blocks": [{"type": "p", "text": "**Качество** — {{совокупность свойств продукции, обеспечивающих её пригодность удовлетворять определённые потребности в соответствии с назначением}}. Это относительная характеристика — оценивается сравнением с эталоном (стандартом, ТУ). **Экономически оптимальное качество:** Копт = Q / C (качество / затраты на покупку и эксплуатацию)."}, {"type": "p", "text": "**Семь групп показателей качества (по тетради):**"}, {"type": "ul", "items": ["**1. Показатели назначения:** {{функциональные свойства, технические параметры, состав, выполняемые функции}}.", "**2. Показатели надёжности (4 свойства):** {{безотказность}} (непрерывная работоспособность за интервал), {{долговечность}} (до разрушения/предельного состояния), {{ремонтопригодность}} (приспособленность к ТО и ремонту), {{сохраняемость}} (сохранение свойств несмотря на внешние условия).", "**3. Показатели технологичности:** {{эффективность конструкторско-технологических решений}}.", "**4. Эргономические:** {{удобство эксплуатации изделия человеком}}.", "**5. Эстетические:** {{композиционное совершенство, форма, стиль, сочетание цветов}}.", "**6. Экологические:** {{уровень вредных воздействий на окружающую среду}}.", "**7. Показатели безопасности:** {{степень безопасности эксплуатации и хранения для человека}}."]}]}, {"heading": "II. Стандартизация", "blocks": [{"type": "p", "text": "**Стандартизация** — {{управление качеством на основе норм, стандартов и инструкций}}. **Стандарт** — {{нормативно-технический документ с комплексом норм, правил и требований, утверждённый компетентным органом}}."}, {"type": "p", "text": "**Госстандарты РФ включают:** обязательные требования безопасности и санитарии, совместимости и взаимозаменяемости, методы контроля, требования к упаковке/маркировке/хранению/утилизации, правила рационального использования ресурсов."}, {"type": "p", "text": "**Пять категорий стандартов:** {{1) ГОСТ (государственные стандарты РФ); 2) ОСТ (отраслевые); 3) ТУ (технические условия); 4) СТП (стандарты предприятий и объединений); 5) СТО (стандарты научно-технических обществ)}}."}]}, {"heading": "III. Управление качеством, сертификация и конкурентоспособность", "blocks": [{"type": "p", "text": "**Система управления качеством** — {{совокупность управленческих органов, мероприятий, методов и средств для установления, обеспечения и поддержания высокого качества}}. По международным стандартам **ИСО серии 9000** выделяют политику качества и систему качества (обеспечение, управление, улучшение)."}, {"type": "p", "text": "**Петля качества (11 этапов жизненного цикла продукции по ИСО):** {{1) маркетинг и изучение рынка; 2) проектирование и разработка; 3) материально-техническое снабжение; 4) подготовка производственных процессов; 5) производство; 6) контроль и испытания; 7) упаковка и хранение; 8) реализация и распределение; 9) монтаж и эксплуатация; 10) техобслуживание; 11) утилизация}}."}, {"type": "p", "text": "**Сертификация** — {{действия и процедуры, подтверждающие соответствие фактических характеристик продукции стандартам или ТУ}} (испытания, оценка производства, независимый надзор Госстандарта; сертификат до 3 лет)."}, {"type": "p", "text": "**Конкурентоспособность продукции** — {{характеристика товара, отражающая его отличие от товара-конкурента по степени соответствия потребности и затратам на её удовлетворение}}."}, {"type": "formula", "text": "Конкурентоспособность товара = Качество + Цена + Обслуживание", "desc": "Управлять конкурентоспособностью — значит обеспечивать оптимальное соотношение этих трёх составляющих."}]}]}, {"id": 31, "title": "Финансовые ресурсы организации и их источники. Управление финансовыми ресурсами организации", "missing": false, "source": "Строго по тетради (Часть 4)", "skeleton": ["Понятие финансов, 2 функции (распределительная и контрольная) и задачи финансовой службы", "Финансовые ресурсы: определение, 2 вида (долгосрочные и краткосрочные) и 6 вопросов определения потребности", "Три группы источников финансовых ресурсов (собственные, финансовый рынок, перераспределение)", "Финансовый механизм предприятия: управление финансовыми отношениями и внутренней деятельностью", "Взаимодействие с ФПГ, страховыми, банками, фондовым рынком и контрагентами"], "sections": [{"heading": "I. Понятие финансов, функции и финансовая служба", "blocks": [{"type": "p", "text": "**Финансы** — {{система денежных отношений, посредством которых создаются, распределяются и используются фонды денежных ресурсов}}."}, {"type": "p", "text": "**Две функции финансов:**"}, {"type": "ul", "items": ["**1. Распределительная:** {{распределение финансовых ресурсов по направлениям в соответствии с их назначением и законодательством}}.", "**2. Контрольная:** реализуется через финконтроль по **3 направлениям** — {{внутри предприятия (подразделения), связи с внешней средой (поставщики, покупатели) и контроль со стороны государства и налоговых служб}}."]}, {"type": "p", "text": "**Финансовая служба:** на малом предприятии — один бухгалтер, на крупном — подразделения под руководством финдиректора. **Главные задачи:** {{обеспечение платёжеспособности и преумножение капитала, планирование и учёт движения денег, контроль и анализ эффективности фондов}}."}]}, {"heading": "II. Финансовые ресурсы и их источники", "blocks": [{"type": "p", "text": "**Финансовые ресурсы** — {{денежные средства в распоряжении предприятия для текущих затрат, расширенного воспроизводства (покупки оборудования), выполнения обязательств и стимулирования работников}}."}, {"type": "p", "text": "**Два вида:** {{1) долгосрочные}} (в виде ОПФ) и {{2) краткосрочные / текущие}} (оборотные средства для текущего цикла). При оценке потребности учитывают: цели и срок, объём и время, наличие своих средств, стоимость заёмных средств, срок возврата и величину дохода."}, {"type": "p", "text": "**Три группы источников финансовых ресурсов:**"}, {"type": "ul", "items": ["**1. Собственные средства:** {{прибыль от основной и внереализационной деятельности, продажа выбывшего имущества, амортизация, целевые поступления и паевые взносы коллектива}}.", "**2. Мобилизуемые на финансовом рынке:** {{продажа собственных ценных бумаг (акций), дивиденды по акциям др. предприятий, кредиты и ссуды}}.", "**3. Поступающие в порядке перераспределения:** {{страховые возмещения, средства отраслевых структур, бюджетные госсубсидии}}."]}]}, {"heading": "III. Управление финансовыми ресурсами (финансовый механизм)", "blocks": [{"type": "ul", "items": ["**Механизм управления финансовыми отношениями:** {{внутри предприятия; с бюджетами и внебюджетными фондами; со страховыми (соц/медстрахование и страхование имущества); с банками (безналичные расчёты и кредиты); с фондовым рынком (ценные бумаги); с вышестоящей организацией; с контрагентами (поставщики, покупатели, строители, зарубежные фирмы)}}.", "**Механизм управления своей деятельностью:** {{управление капиталом, основными и оборотными средствами, производством и сбытом, затратами, налогами, денежными расчётами, рисками и прибылью}}.", "**Централизация (ФПГ):** финансово-промышленные группы позволяют финансировать крупные инвестпроекты и НИР."]}]}]}, {"id": 32, "title": "Внешнеэкономическая деятельность организации (предприятия)", "missing": false, "source": "Строго по тетради (Часть 6)", "skeleton": ["Сущность ВЭД и внешней торговли", "Пять причин необходимости ВЭД для предприятия и 3 функции предприятия во внешней торговле", "Четыре вида внешнеторговых сделок (экспорт, реэкспорт, импорт, встречная торговля / бартер)", "Таможенно-тарифная система: таможенный тариф и 3 его функции (фискальная, защитная, регулирующая)", "Нетарифные методы регулирования ВЭД (лицензирование и квотирование)"], "sections": [{"heading": "I. Сущность ВЭД, причины и функции предприятия", "blocks": [{"type": "p", "text": "**Внешнеэкономическая деятельность (ВЭД)** — {{совокупность методов и средств торгово-экономического, научно-технического сотрудничества, валютно-финансовых и кредитных отношений с зарубежными странами}}."}, {"type": "p", "text": "**Внешняя торговля** (важнейшая часть ВЭД) — {{предпринимательская деятельность в сфере международного обмена товарами, услугами, информацией, работами и результатами интеллектуальной деятельности}}."}, {"type": "p", "text": "**Пять причин необходимости ВЭД:** {{1) стимулирует рост предприятия и экономики; 2) учит быстрее реагировать на факторы макросреды; 3) позволяет использовать преимущества международного разделения труда (специализации); 4) развивает партнёрство и повышает техуровень производства; 5) бизнес без внешней конкуренции не может быть максимально эффективным}}."}, {"type": "p", "text": "**Три функции предприятия во внешней торговле:** {{1) производственно-хозяйственная (выпуск экспортной продукции); 2) организационно-экономическая (выбор форм/методов работы, планирование и учёт); 3) коммерческая (проведение экспортно-импортных сделок)}}."}]}, {"heading": "II. Четыре вида внешнеторговых сделок", "blocks": [{"type": "ul", "items": ["**1. Экспорт:** {{вывоз товаров с таможенной территории страны за границу без обязательства обратного ввоза}}.", "**2. Реэкспорт:** {{покупка иностранного товара, ввоз на территорию страны, перепродажа и вывоз в третью страну}}.", "**3. Импорт:** {{покупка товара у иностранного продавца и ввоз его на таможенную территорию страны покупателя}}.", "**4. Встречная торговля (встречные сделки):** {{взаимосвязанные экспортно-импортные операции, где экспортёр принимает в оплату импортный товар (бартер)}}."]}]}, {"heading": "III. Таможенно-тарифная система и нетарифные методы", "blocks": [{"type": "p", "text": "**Таможенно-тарифная система** регулирует ВЭД через **тарифные** и **нетарифные** методы."}, {"type": "p", "text": "**1. Таможенно-тарифные методы:** регулируют цены экспорта и импорта для защиты внутреннего рынка с помощью **таможенного тарифа** — {{системы ставок таможенных пошлин на ввозимые и вывозимые товары}}."}, {"type": "p", "text": "**Три функции таможенных тарифов:**"}, {"type": "ul", "items": ["**Фискальная:** {{пополнение доходной части бюджета за счёт косвенного налога}}.", "**Защитная:** {{предохранение национальной экономики от чрезмерной конкуренции (политика протекционизма)}}.", "**Регулирующая:** {{влияние на структуру производства, поощрение перспективных или защита отдельных отраслей}}."]}, {"type": "p", "text": "**2. Нетарифные методы регулирования** (административные меры, защита здоровья, экологии, прав потребителей):"}, {"type": "ul", "items": ["**а) Лицензирование:** {{выдача специальных разрешений на ввоз и вывоз определённого вида товаров}}.", "**б) Квотирование:** {{запрет и ограничение определённых количеств (объёмов) экспорта или импорта}}."]}]}]}], "formulas": [{"id": 1, "ticket": 9, "name": "Длительность производственного цикла", "formula": "Тц = То + Тв + Тп", "vars": "То — время основных операций; Тв — время вспомогательных операций; Тп — время перерывов."}, {"id": 2, "ticket": 9, "name": "Цикл при последовательном движении деталей", "formula": "Тц(посл) = n · Σ ti", "vars": "n — число деталей в партии; ti — время выполнения i-й операции (от 1 до m)."}, {"id": 3, "ticket": 9, "name": "Цикл при параллельном движении деталей", "formula": "Тц(пар) = Σ ti + (n − p) · tmax", "vars": "p — размер транспортной партии; tmax — длительность самой продолжительной операции. Самый короткий цикл."}, {"id": 4, "ticket": 9, "name": "Цикл при параллельно-последовательном движении", "formula": "Тц(п-п) = Тц(посл) − Σ τi", "vars": "Σ τi — суммарная экономия времени за счёт частичного перекрытия смежных операций."}, {"id": 5, "ticket": 10, "name": "Норма и годовая сумма амортизации (линейный способ)", "formula": "НА = (1 / Т) × 100%   |   А = (Фп × НА) / 100", "vars": "Фп — первоначальная стоимость ОПФ; Т — нормативный срок службы (лет); НА — годовая норма амортизации (%)."}, {"id": 6, "ticket": 10, "name": "Фондоотдача и Фондоёмкость", "formula": "ФО = В / Ф   |   ФЕ = Ф / В", "vars": "В — годовая выручка от реализации продукции (руб.); Ф — среднегодовая стоимость ОПФ (руб.). Рост ФО и снижение ФЕ = улучшение."}, {"id": 7, "ticket": 10, "name": "Среднегодовая стоимость ОПФ", "formula": "Ф = Ф1 + (Фв × К) / 12 − (Фвыб × (12 − К)) / 12", "vars": "Ф1 — стоимость ОПФ на начало года; Фв — введённые; Фвыб — выбывшие; К — число полных месяцев работы ОПФ в году."}, {"id": 8, "ticket": 10, "name": "Фондовооружённость труда", "formula": "ФВ = Ф / N", "vars": "Ф — среднегодовая стоимость ОПФ; N — среднесписочная численность работников (рабочих)."}, {"id": 9, "ticket": 10, "name": "Коэффициенты износа, обновления, выбытия и прироста ОПФ", "formula": "Кизн = Зи / Фп  |  Кобн = Фввед / Фкг  |  Квыб = Фвыб / Фнач", "vars": "Зи — сумма износа; Фп — первоначальная; Фввед — вновь введённые; Фкг — на конец года; Фнач — на начало года. Крост = (Фввед − Фвыб) / Фнач."}, {"id": 10, "ticket": 12, "name": "Схема кругооборота оборотных средств", "formula": "Д — Т — П — Г — Д'", "vars": "Д — авансированные деньги; Т — товарные запасы; П — производство; Г — готовая продукция; Д' — выручка от продажи (с прибылью)."}, {"id": 11, "ticket": 12, "name": "Материалоёмкость и Материалоотдача", "formula": "МЕ = М / П   |   МО = П / М", "vars": "М — материальные затраты (сырьё, топливо, энергия); П — объём произведённой продукции. Чем ниже МЕ и выше МО, тем лучше."}, {"id": 12, "ticket": 12, "name": "Коэффициент оборачиваемости оборотных средств", "formula": "Коб = Р / О", "vars": "Р — выручка от реализации продукции за период; О — средний остаток оборотных средств. Показывает число оборотов за период."}, {"id": 13, "ticket": 12, "name": "Длительность одного оборота и Коэффициент загрузки", "formula": "Д = Т / Коб   |   Кз = 1 / Коб", "vars": "Т — длительность периода (30, 90 или 360 дней); Коб — коэф. оборачиваемости; Кз — сумма оборотных средств на 1 руб. выручки."}, {"id": 14, "ticket": 13, "name": "Коэффициент самофинансирования капвложений", "formula": "Кс = Сс / (Сс + Ба + Пс + Зс)", "vars": "Сс — собственные средства; Ба — бюджетные ассигнования; Пс — привлечённые; Зс — заёмные. Высокий уровень при Кс ≥ 60%."}, {"id": 15, "ticket": 13, "name": "Чистый дисконтированный доход (ЧДД) и коэффициент дисконтирования", "formula": "ЧДД = Σ (Рt − Зt) / (1 + Е)^t   |   at = 1 / (1 + Е)^t", "vars": "Рt — результаты (выручка) на t-м шаге; Зt — затраты; Е — норма дисконта; Т — расчётный период. Проект эффективен при ЧДД > 0."}, {"id": 16, "ticket": 13, "name": "Индекс доходности (ИД) и Срок окупаемости инвестиций", "formula": "ИД = (1 / К) × Σ (Рt − Зt) / (1 + Е)^t   |   Кок = С / Дср", "vars": "К (С) — инвестиции; Дср — среднегодовой приток денег. Проект эффективен при ИД ≥ 1."}, {"id": 17, "ticket": 29, "name": "Приведённые затраты и Нормативный срок окупаемости", "formula": "Зприв = Ci + Eн · Ki   (3.8)   |   Ток. норм = 1 / Eн   (3.9)", "vars": "Ci — годовые текущие затраты (себестоимость); Eн — нормативный коэф. эффективности; Ki — капвложения. Критерий выбора — минимум Зприв."}, {"id": 18, "ticket": 16, "name": "Состав нормы времени и Норма выработки", "formula": "tн = tо + tв + tоб + tп-з + tотд + tп.т   |   Нвыр = (Т × Кр) / Нвр", "vars": "tо — основное; tв — вспомогательное; tоб — обслуживание; tп-з — подгот.-заключ.; tотд — отдых; tп.т — перерывы. Кр — число работников."}, {"id": 19, "ticket": 17, "name": "Выработка и Трудоёмкость (производительность труда)", "formula": "В = Q / Ч   (или Q / T)   |   Тр = t / Q", "vars": "Q — объём произведённой продукции; Ч — численность работников; t (T) — время, затраченное на выпуск продукции."}, {"id": 20, "ticket": 18, "name": "Плановый ФОТ сдельщиков и повременщиков", "formula": "ФОТсд = Тст × Ф × Чсд × Кнв   |   ФОТпв = Тст × Ф × Чпв", "vars": "Тст — тарифная ставка; Ф — эффективный годовой фонд времени; Ч — плановая численность; Кнв — коэф. выполнения норм выработки."}, {"id": 21, "ticket": 19, "name": "Фактическая себестоимость (нормативный метод)", "formula": "Sфакт = Sнорм ± Он", "vars": "Sнорм — нормативная себестоимость (руб.); Он — отклонения от норм и нормативов (экономия «−» или перерасход «+»)."}, {"id": 22, "ticket": 22, "name": "Прибыль от реализации и Балансовая прибыль", "formula": "Преал = Выручка − Затраты   |   Пбаланс = Преал ± Внереал. дох/расх", "vars": "Чистая прибыль = Балансовая прибыль − Налоги (налог на прибыль, штрафы, пени)."}, {"id": 23, "ticket": 22, "name": "Рентабельность продукции и Рентабельность продаж", "formula": "Rпрод = (П / Себестоимость) × 100%   |   Rреал = (Преал / Выручка) × 100%", "vars": "Показывают отдачу от текущих затрат и доходность каждого рубля выручки."}, {"id": 24, "ticket": 22, "name": "Рентабельность производства, активов и собственного капитала", "formula": "Rпр-ва = П / (ОПФ + МОС) × 100%   |   Rск = П / СК × 100%", "vars": "МОС — материальные оборотные средства; СК — собственный капитал; Rакт = (П / Совокупные активы) × 100%."}, {"id": 25, "ticket": 30, "name": "Экономически оптимальное качество и Конкурентоспособность", "formula": "Копт = Q / C   |   Конкурентоспособность = Качество + Цена + Обслуживание", "vars": "Q — качество изделия; C — затраты на приобретение, эксплуатацию, ремонт и утилизацию."}]};
+    const STORAGE_KEY = 'eco_trainer_state_v1';
+
+    let state = loadState();
+    let currentTab = 'tickets';
+    let currentFilter = 'all';
+    let currentTicketId = null;
+    let detailMode = 'full'; // 'full' | 'skel'
+    let maskMode = false;
+
+    // Formula state
+    let fcFilter = 'all';
+    let fcDeck = [...APP_DATA.formulas];
+    let fcIndex = 0;
+
+    // Exam state
+    let examCount = 1;
+    let examPool = 'ready';
+    let timerSec = 0;
+    let timerId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            theme: parsed.theme || 'light',
+            fs: parsed.fs || 'md',
+            statuses: parsed.statuses || {},
+            notes: parsed.notes || {},
+            formulaOk: parsed.formulaOk || {}
+          };
+        }
+      } catch (e) {}
+      return { theme: 'light', fs: 'md', statuses: {}, notes: {}, formulaOk: {} };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // Apply Theme & Font Size
+    function applyAppearance() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.documentElement.setAttribute('data-fs', state.fs);
+      document.getElementById('btn-theme').textContent = state.theme === 'dark' ? '☀' : '☾';
+      document.getElementById('btn-fs').textContent = state.fs === 'sm' ? 'А−' : (state.fs === 'lg' ? 'А+' : 'А');
+      document.getElementById('meta-theme-color').setAttribute('content', state.theme === 'dark' ? '#1A1E1C' : '#F7F4EE');
+    }
+
+    // Text formatter: escapes HTML, handles **bold**, *italic*, and {{spoiler}}
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function formatRichText(text) {
+      let html = escapeHtml(text);
+      html = html.replace(/\{\{([\s\S]*?)\}\}/g, '<span class="spoiler" tabindex="0">$1</span>');
+      html = html.replace(/\*\*([\s\S]*?)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      return html;
+    }
+
+    function getStatus(id) {
+      return state.statuses[id] || 'none';
+    }
+
+    function setStatus(id, val) {
+      state.statuses[id] = val;
+      saveState();
+      updateProgress();
+      renderTicketList();
+    }
+
+    function updateProgress() {
+      let ok = 0, mid = 0, none = 0;
+      APP_DATA.tickets.forEach(t => {
+        const s = getStatus(t.id);
+        if (s === 'ok') ok++;
+        else if (s === 'mid') mid++;
+        else none++;
+      });
+      const total = APP_DATA.tickets.length;
+      document.getElementById('prog-pct').textContent = `${ok} из ${total} выучено`;
+      document.getElementById('cnt-ok').textContent = ok;
+      document.getElementById('cnt-mid').textContent = mid;
+      document.getElementById('cnt-none').textContent = none;
+      document.getElementById('pb-ok').style.width = `${(ok / total) * 100}%`;
+      document.getElementById('pb-mid').style.width = `${(mid / total) * 100}%`;
+    }
+
+    function ticketMatchesQuery(tk, q) {
+      if (!q) return true;
+      q = q.toLowerCase();
+      if (String(tk.id) === q || tk.title.toLowerCase().includes(q)) return true;
+      if (tk.skeleton.some(s => s.toLowerCase().includes(q))) return true;
+      if ((state.notes[tk.id] || '').toLowerCase().includes(q)) return true;
+      for (const sec of tk.sections) {
+        if (sec.heading.toLowerCase().includes(q)) return true;
+        for (const blk of sec.blocks) {
+          if (blk.text && blk.text.toLowerCase().includes(q)) return true;
+          if (blk.desc && blk.desc.toLowerCase().includes(q)) return true;
+          if (blk.items && blk.items.some(i => i.toLowerCase().includes(q))) return true;
+        }
+      }
+      return false;
+    }
+
+    function renderTicketList() {
+      const listEl = document.getElementById('ticket-list');
+      const q = document.getElementById('search-input').value.trim();
+      document.getElementById('search-clear').style.display = q ? 'flex' : 'none';
+
+      const filtered = APP_DATA.tickets.filter(tk => {
+        const st = getStatus(tk.id);
+        if (currentFilter === 'none' && st !== 'none') return false;
+        if (currentFilter === 'mid' && st !== 'mid') return false;
+        if (currentFilter === 'ok' && st !== 'ok') return false;
+        if (currentFilter === 'missing' && !tk.missing) return false;
+        return ticketMatchesQuery(tk, q);
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="empty-state">Ничего не найдено по этому запросу.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(tk => {
+        const st = getStatus(tk.id);
+        const stLabel = st === 'ok' ? 'Знаю ✓' : (st === 'mid' ? 'Плаваю' : 'Не учила');
+        const stCls = st === 'ok' ? 'pill-ok' : (st === 'mid' ? 'pill-mid' : 'pill-none');
+        const hasNote = Boolean((state.notes[tk.id] || '').trim());
+        return `
+          <div class="ticket-card ${tk.missing ? 'is-missing' : ''}" data-st="${st}" data-id="${tk.id}">
+            <div class="tk-num">${tk.id}</div>
+            <div class="tk-body">
+              <div class="tk-title">${escapeHtml(tk.title)}</div>
+              <div class="tk-meta">
+                <span class="pill ${stCls}">${stLabel}</span>
+                ${tk.missing ? '<span class="pill pill-miss">Уточнить у препода</span>' : ''}
+                ${hasNote ? '<span class="pill pill-note">Есть заметка</span>' : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.ticket-card').forEach(card => {
+        card.addEventListener('click', () => openTicket(Number(card.dataset.id)));
+      });
+    }
+
+    function showView(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openTicket(id) {
+      currentTicketId = id;
+      const tk = APP_DATA.tickets.find(t => t.id === id);
+      if (!tk) return;
+
+      document.getElementById('header-title').textContent = `Билет № ${tk.id} из 32`;
+      renderDetailBody(tk);
+
+      const ta = document.getElementById('notes-textarea');
+      ta.value = state.notes[id] || '';
+
+      updateDetailStatusUI(getStatus(id));
+      document.getElementById('btn-prev').disabled = id <= 1;
+      document.getElementById('btn-next').disabled = id >= APP_DATA.tickets.length;
+
+      showView('view-detail');
+    }
+
+    function renderDetailBody(tk) {
+      const container = document.getElementById('detail-content');
+      container.classList.toggle('mask-active', maskMode);
+      document.getElementById('btn-mask').classList.toggle('active', maskMode);
+      document.getElementById('mask-banner').classList.toggle('show', maskMode);
+      document.getElementById('mode-full').classList.toggle('active', detailMode === 'full');
+      document.getElementById('mode-skel').classList.toggle('active', detailMode === 'skel');
+
+      let html = `
+        <div class="detail-header">
+          <div class="detail-badge">Билет № ${tk.id}</div>
+          <h1 class="detail-title">${escapeHtml(tk.title)}</h1>
+          <div class="detail-source">${escapeHtml(tk.source)}</div>
+        </div>
+      `;
+
+      if (tk.missing && tk.missing_note) {
+        html += `<div class="missing-alert"><b>Уточнить у преподавателя:</b> ${escapeHtml(tk.missing_note)}</div>`;
+      }
+
+      html += `
+        <div class="skeleton-box">
+          <div class="skeleton-title">Скелет ответа (план на черновик)</div>
+          <ol class="skeleton-list">
+            ${tk.skeleton.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+          </ol>
+        </div>
+      `;
+
+      if (detailMode === 'full') {
+        tk.sections.forEach(sec => {
+          html += `<div class="section-card"><h3>${escapeHtml(sec.heading)}</h3>`;
+          sec.blocks.forEach(blk => {
+            if (blk.type === 'p') {
+              html += `<p>${formatRichText(blk.text)}</p>`;
+            } else if (blk.type === 'ul') {
+              html += `<ul>${blk.items.map(it => `<li>${formatRichText(it)}</li>`).join('')}</ul>`;
+            } else if (blk.type === 'formula') {
+              html += `
+                <div class="formula-block">
+                  <div class="formula-expr">${escapeHtml(blk.text)}</div>
+                  ${blk.desc ? `<div class="formula-desc">${escapeHtml(blk.desc)}</div>` : ''}
+                </div>`;
+            } else if (blk.type === 'note') {
+              html += `<p style="color:var(--text-muted);font-style:italic;">${escapeHtml(blk.text)}</p>`;
+            }
+          });
+          html += `</div>`;
+        });
+      } else {
+        // Skeleton mode also shows formulas of this ticket so student can check them
+        const fBlocks = [];
+        tk.sections.forEach(sec => sec.blocks.forEach(b => { if (b.type === 'formula') fBlocks.push(b); }));
+        if (fBlocks.length) {
+          html += `<div class="section-card"><h3>Ключевые формулы билета</h3>`;
+          fBlocks.forEach(blk => {
+            html += `
+              <div class="formula-block">
+                <div class="formula-expr">${escapeHtml(blk.text)}</div>
+                ${blk.desc ? `<div class="formula-desc">${escapeHtml(blk.desc)}</div>` : ''}
+              </div>`;
+          });
+          html += `</div>`;
+        }
+      }
+
+      container.innerHTML = html;
+
+      // Tap to reveal/hide spoilers & formulas in mask mode
+      container.querySelectorAll('.spoiler').forEach(el => {
+        el.addEventListener('click', () => {
+          if (maskMode) el.classList.toggle('revealed');
+        });
+      });
+      container.querySelectorAll('.formula-block').forEach(el => {
+        el.addEventListener('click', () => {
+          if (maskMode) el.classList.toggle('revealed');
+        });
+      });
+    }
+
+    function updateDetailStatusUI(st) {
+      document.querySelectorAll('#detail-status-grid .st-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.v === st);
+      });
+    }
+
+    // ========== FORMULAS FLASHCARDS ==========
+    function rebuildFormulaDeck(shuffle = false) {
+      fcDeck = APP_DATA.formulas.filter(f => {
+        const isOk = Boolean(state.formulaOk[f.id]);
+        if (fcFilter === 'ok') return isOk;
+        if (fcFilter === 'todo') return !isOk;
+        return true;
+      });
+      if (shuffle) {
+        for (let i = fcDeck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [fcDeck[i], fcDeck[j]] = [fcDeck[j], fcDeck[i]];
+        }
+      }
+      fcIndex = 0;
+      renderFormulaCard();
+    }
+
+    function renderFormulaCard() {
+      const box = document.getElementById('fc-container');
+      const okCount = APP_DATA.formulas.filter(f => state.formulaOk[f.id]).length;
+      const todoCount = APP_DATA.formulas.length - okCount;
+      document.querySelector('#fc-filter [data-ff="ok"]').textContent = `Знаю (${okCount})`;
+      document.querySelector('#fc-filter [data-ff="todo"]').textContent = `Повторить (${todoCount})`;
+
+      if (!fcDeck.length) {
+        box.innerHTML = '<div class="empty-state">В этой категории карточек пока нет 🎉</div>';
+        return;
+      }
+      if (fcIndex >= fcDeck.length) fcIndex = 0;
+      const f = fcDeck[fcIndex];
+      const isOk = Boolean(state.formulaOk[f.id]);
+
+      box.innerHTML = `
+        <div class="fc-stage">
+          <div class="fc-card" id="fc-card">
+            <div class="fc-face fc-front">
+              <div class="fc-top-meta">
+                <span class="pill pill-note">Билет № ${f.ticket}</span>
+                <span>${fcIndex + 1} / ${fcDeck.length}</span>
+              </div>
+              <div class="fc-center">
+                <div class="fc-name">${escapeHtml(f.name)}</div>
+              </div>
+              <div class="fc-hint">Нажми на карточку, чтобы увидеть формулу</div>
+            </div>
+            <div class="fc-face fc-back">
+              <div class="fc-top-meta">
+                <span class="pill ${isOk ? 'pill-ok' : 'pill-mid'}">${isOk ? 'Знаю ✓' : 'На повторении'}</span>
+                <span>${fcIndex + 1} / ${fcDeck.length}</span>
+              </div>
+              <div class="fc-center">
+                <div class="fc-formula-big">${escapeHtml(f.formula)}</div>
+                <div class="fc-vars">${escapeHtml(f.vars)}</div>
+              </div>
+              <div style="text-align:center;">
+                <button class="mask-mini-btn" id="fc-goto-ticket">Открыть билет № ${f.ticket} →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="fc-actions">
+          <button class="btn-secondary" id="fc-mark-todo">↻ Повторить</button>
+          <button class="btn-primary" id="fc-mark-ok">✓ Знаю</button>
+        </div>
+        <div class="nav-prev-next">
+          <button class="pn-btn" id="fc-prev" ${fcDeck.length <= 1 ? 'disabled' : ''}>← Назад</button>
+          <button class="pn-btn" id="fc-next" ${fcDeck.length <= 1 ? 'disabled' : ''}>Вперёд →</button>
+        </div>
+      `;
+
+      const cardEl = document.getElementById('fc-card');
+      cardEl.addEventListener('click', (e) => {
+        if (e.target.closest('#fc-goto-ticket')) return;
+        cardEl.classList.toggle('flipped');
+      });
+
+      document.getElementById('fc-goto-ticket').addEventListener('click', (e) => {
+        e.stopPropagation();
+        switchTab('tickets', false);
+        openTicket(f.ticket);
+      });
+
+      document.getElementById('fc-mark-ok').addEventListener('click', () => {
+        state.formulaOk[f.id] = true;
+        saveState();
+        if (fcFilter === 'todo') { fcDeck.splice(fcIndex, 1); }
+        else { fcIndex = (fcIndex + 1) % fcDeck.length; }
+        renderFormulaCard();
+      });
+
+      document.getElementById('fc-mark-todo').addEventListener('click', () => {
+        state.formulaOk[f.id] = false;
+        saveState();
+        if (fcFilter === 'ok') { fcDeck.splice(fcIndex, 1); }
+        else { fcIndex = (fcIndex + 1) % fcDeck.length; }
+        renderFormulaCard();
+      });
+
+      document.getElementById('fc-prev').addEventListener('click', () => {
+        fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length;
+        renderFormulaCard();
+      });
+      document.getElementById('fc-next').addEventListener('click', () => {
+        fcIndex = (fcIndex + 1) % fcDeck.length;
+        renderFormulaCard();
+      });
+    }
+
+    // ========== EXAM SIMULATOR ==========
+    function drawExamTickets() {
+      let pool = APP_DATA.tickets.filter(t => {
+        if (examPool === 'ready') return !t.missing;
+        if (examPool === 'weak') return !t.missing && getStatus(t.id) !== 'ok';
+        return true;
+      });
+      if (!pool.length) {
+        document.getElementById('exam-result').innerHTML =
+          '<div class="empty-state">Все готовые билеты уже отмечены как «Знаю»! Переключи набор на «Готовые (29)» или «Все 32».</div>';
+        return;
+      }
+
+      const copy = [...pool];
+      const drawn = [];
+      const n = Math.min(examCount, copy.length);
+      for (let i = 0; i < n; i++) {
+        const idx = Math.floor(Math.random() * copy.length);
+        drawn.push(copy.splice(idx, 1)[0]);
+      }
+
+      // Reset & start timer automatically? Let's reset to 00:00 so user can hit Start when ready
+      resetTimer();
+
+      const res = document.getElementById('exam-result');
+      res.innerHTML = drawn.map(tk => `
+        <div class="exam-drawn-card">
+          <div class="detail-badge">Выпал билет № ${tk.id}</div>
+          <div style="font-size:17px;font-weight:700;line-height:1.35;">${escapeHtml(tk.title)}</div>
+          ${tk.missing ? '<div style="margin-top:6px;"><span class="pill pill-miss">Нужно уточнить у преподавателя</span></div>' : ''}
+          <div class="exam-btn-row">
+            <button class="btn-secondary exam-toggle-skel" style="padding:8px 12px;font-size:13px;">Показать скелет</button>
+            <button class="btn-primary exam-open-full" data-id="${tk.id}" style="padding:8px 12px;font-size:13px;">Открыть конспект →</button>
+          </div>
+          <div class="exam-skel-reveal">
+            <div class="skeleton-title">Скелет ответа</div>
+            <ol class="skeleton-list">${tk.skeleton.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol>
+          </div>
+        </div>
+      `).join('');
+
+      res.querySelectorAll('.exam-toggle-skel').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const box = btn.closest('.exam-drawn-card').querySelector('.exam-skel-reveal');
+          const shown = box.classList.toggle('show');
+          btn.textContent = shown ? 'Спрятать скелет' : 'Показать скелет';
+        });
+      });
+      res.querySelectorAll('.exam-open-full').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchTab('tickets', false);
+          openTicket(Number(btn.dataset.id));
+        });
+      });
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('btn-timer-toggle');
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        btn.textContent = '▶ Старт';
+      } else {
+        timerId = setInterval(() => {
+          timerSec++;
+          document.getElementById('timer-display').textContent = formatTime(timerSec);
+        }, 1000);
+        btn.textContent = '⏸ Пауза';
+      }
+    }
+
+    function resetTimer() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      timerSec = 0;
+      document.getElementById('timer-display').textContent = '00:00';
+      document.getElementById('btn-timer-toggle').textContent = '▶ Старт';
+    }
+
+    // ========== NAVIGATION & EVENTS ==========
+    function switchTab(tab, openList = true) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+      if (tab === 'tickets') {
+        document.getElementById('header-title').textContent = 'Экономика · 32 билета';
+        if (openList) showView('view-tickets');
+      } else if (tab === 'formulas') {
+        document.getElementById('header-title').textContent = 'Формулы · 25 карточек';
+        rebuildFormulaDeck(false);
+        showView('view-formulas');
+      } else if (tab === 'exam') {
+        document.getElementById('header-title').textContent = 'Симулятор экзамена';
+        showView('view-exam');
+      }
+    }
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab, true));
+    });
+
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyAppearance();
+    });
+
+    document.getElementById('btn-fs').addEventListener('click', () => {
+      const order = ['sm', 'md', 'lg'];
+      state.fs = order[(order.indexOf(state.fs) + 1) % order.length];
+      saveState();
+      applyAppearance();
+    });
+
+    document.getElementById('btn-info').addEventListener('click', () => {
+      document.getElementById('modal-info').classList.add('show');
+    });
+    document.getElementById('btn-close-modal').addEventListener('click', () => {
+      document.getElementById('modal-info').classList.remove('show');
+    });
+    document.getElementById('modal-info').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-info') e.target.classList.remove('show');
+    });
+    document.getElementById('btn-reset-progress').addEventListener('click', () => {
+      if (confirm('Сбросить статусы всех билетов и формул? (Твои заметки останутся нетронутыми.)')) {
+        state.statuses = {};
+        state.formulaOk = {};
+        saveState();
+        updateProgress();
+        renderTicketList();
+        if (currentTab === 'formulas') rebuildFormulaDeck(false);
+        document.getElementById('modal-info').classList.remove('show');
+      }
+    });
+
+    // Search & Filters
+    document.getElementById('search-input').addEventListener('input', renderTicketList);
+    document.getElementById('search-clear').addEventListener('click', () => {
+      document.getElementById('search-input').value = '';
+      renderTicketList();
+    });
+
+    document.querySelectorAll('#filter-row .chip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        currentFilter = ch.dataset.filter;
+        document.querySelectorAll('#filter-row .chip').forEach(c => c.classList.toggle('active', c === ch));
+        renderTicketList();
+      });
+    });
+
+    // Detail controls
+    document.getElementById('btn-back').addEventListener('click', () => {
+      document.getElementById('header-title').textContent = 'Экономика · 32 билета';
+      showView('view-tickets');
+    });
+
+    document.getElementById('mode-full').addEventListener('click', () => {
+      detailMode = 'full';
+      const tk = APP_DATA.tickets.find(t => t.id === currentTicketId);
+      if (tk) renderDetailBody(tk);
+    });
+    document.getElementById('mode-skel').addEventListener('click', () => {
+      detailMode = 'skel';
+      const tk = APP_DATA.tickets.find(t => t.id === currentTicketId);
+      if (tk) renderDetailBody(tk);
+    });
+
+    document.getElementById('btn-mask').addEventListener('click', () => {
+      maskMode = !maskMode;
+      const tk = APP_DATA.tickets.find(t => t.id === currentTicketId);
+      if (tk) renderDetailBody(tk);
+    });
+
+    document.getElementById('btn-reveal-all').addEventListener('click', () => {
+      document.querySelectorAll('#detail-content .spoiler, #detail-content .formula-block').forEach(el => el.classList.add('revealed'));
+    });
+    document.getElementById('btn-hide-all').addEventListener('click', () => {
+      document.querySelectorAll('#detail-content .spoiler, #detail-content .formula-block').forEach(el => el.classList.remove('revealed'));
+    });
+
+    document.querySelectorAll('#detail-status-grid .st-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!currentTicketId) return;
+        setStatus(currentTicketId, btn.dataset.v);
+        updateDetailStatusUI(btn.dataset.v);
+      });
+    });
+
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      if (currentTicketId > 1) openTicket(currentTicketId - 1);
+    });
+    document.getElementById('btn-next').addEventListener('click', () => {
+      if (currentTicketId < APP_DATA.tickets.length) openTicket(currentTicketId + 1);
+    });
+
+    // Notes autosave
+    let noteTimer = null;
+    document.getElementById('notes-textarea').addEventListener('input', (e) => {
+      if (!currentTicketId) return;
+      state.notes[currentTicketId] = e.target.value;
+      saveState();
+      renderTicketList();
+      const ind = document.getElementById('notes-saved');
+      ind.classList.add('show');
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(() => ind.classList.remove('show'), 1400);
+    });
+
+    // Swipe navigation in Detail view
+    let touchStartX = 0, touchStartY = 0;
+    const detailView = document.getElementById('view-detail');
+    detailView.addEventListener('touchstart', (e) => {
+      if (e.target.closest('textarea')) return;
+      touchStartX = e.changedTouches[0].clientX;
+      touchStartY = e.changedTouches[0].clientY;
+    }, { passive: true });
+    detailView.addEventListener('touchend', (e) => {
+      if (e.target.closest('textarea')) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+        if (dx < 0 && currentTicketId < APP_DATA.tickets.length) openTicket(currentTicketId + 1);
+        if (dx > 0 && currentTicketId > 1) openTicket(currentTicketId - 1);
+      }
+    }, { passive: true });
+
+    // Formula controls
+    document.querySelectorAll('#fc-filter .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        fcFilter = btn.dataset.ff;
+        document.querySelectorAll('#fc-filter .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        rebuildFormulaDeck(false);
+      });
+    });
+    document.getElementById('fc-shuffle').addEventListener('click', () => rebuildFormulaDeck(true));
+
+    // Exam controls
+    document.querySelectorAll('#exam-count .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        examCount = Number(btn.dataset.ec);
+        document.querySelectorAll('#exam-count .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('#exam-pool .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        examPool = btn.dataset.ep;
+        document.querySelectorAll('#exam-pool .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.getElementById('btn-draw').addEventListener('click', drawExamTickets);
+    document.getElementById('btn-timer-toggle').addEventListener('click', toggleTimer);
+    document.getElementById('btn-timer-reset').addEventListener('click', resetTimer);
+
+    // Init
+    applyAppearance();
+    updateProgress();
+    renderTicketList();
+  </script>
+</body>
+</html>
