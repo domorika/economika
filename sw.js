@@ -1,4 +1,4 @@
-const CACHE_NAME = 'economika-trainer-v5';
+const CACHE_NAME = 'economika-trainer-v6';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
